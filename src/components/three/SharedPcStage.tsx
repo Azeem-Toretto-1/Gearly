@@ -7,6 +7,7 @@ import { HeroPcModel, type PcStageState } from "./HeroPcModel";
 import { KeyboardShowcaseModel } from "./KeyboardShowcaseModel";
 import { MouseShowcaseModel } from "./MouseShowcaseModel";
 import { Ps5ShowcaseModel } from "./Ps5ShowcaseModel";
+import { XboxControllerShowcaseModel } from "./XboxControllerShowcaseModel";
 import { XboxShowcaseModel } from "./XboxShowcaseModel";
 
 interface ErrorBoundaryState {
@@ -36,6 +37,7 @@ export interface SharedPcStageProps {
   keyboardStageRef?: MutableRefObject<PcStageState>;
   mouseStageRef?: MutableRefObject<PcStageState>;
   xboxStageRef?: MutableRefObject<PcStageState>;
+  controllerStageRef?: MutableRefObject<PcStageState>;
 }
 
 /**
@@ -49,6 +51,7 @@ export function SharedPcStage({
   keyboardStageRef,
   mouseStageRef,
   xboxStageRef,
+  controllerStageRef,
 }: SharedPcStageProps) {
   return (
     <SharedStageErrorBoundary>
@@ -120,6 +123,12 @@ export function SharedPcStage({
               <XboxShowcaseModel
                 isFloatingActive={isFloatingActive}
                 stageRef={xboxStageRef}
+              />
+            )}
+            {controllerStageRef && (
+              <XboxControllerShowcaseModel
+                isFloatingActive={isFloatingActive}
+                stageRef={controllerStageRef}
               />
             )}
           </Suspense>
