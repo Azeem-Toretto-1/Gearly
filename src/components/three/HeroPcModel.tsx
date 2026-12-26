@@ -16,7 +16,7 @@ const BASE_ROTATION_X = 0.06;
 
 /**
  * Renders the supplied Gaming PC with runtime-fixed tempered glass materials,
- * normalized responsive scale, and subtle post-reveal floating motion.
+ * stable normalized responsive scale, and subtle post-reveal floating motion.
  */
 export function HeroPcModel({ isFloatingActive }: HeroPcModelProps) {
   const { scene } = useGLTF(HERO_PC_MODEL.path);
@@ -50,16 +50,18 @@ export function HeroPcModel({ isFloatingActive }: HeroPcModelProps) {
     });
   }, [scene]);
 
-  const normalizedScale = useMemo(() => {
+  // Compute unscaled bounding box once when the GLB scene loads
+  const baseScale = useMemo(() => {
     const box = new THREE.Box3().setFromObject(scene);
     const size = new THREE.Vector3();
     box.getSize(size);
     const maxDim = Math.max(size.x, size.y, size.z) || 1;
-    const isMobile = viewport.width < 4.2;
-    const isTablet = viewport.width >= 4.2 && viewport.width < 6.4;
-    const responsiveFactor = isMobile ? 0.8 : isTablet ? 0.92 : 1;
-    return (2.75 / maxDim) * responsiveFactor;
-  }, [scene, viewport.width]);
+    return 2.75 / maxDim;
+  }, [scene]);
+
+  const responsiveFactor =
+    viewport.width < 4.2 ? 0.8 : viewport.width < 6.4 ? 0.92 : 1;
+  const normalizedScale = baseScale * responsiveFactor;
 
   useFrame((_state, delta) => {
     const group = groupRef.current;
