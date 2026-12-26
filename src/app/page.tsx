@@ -1,3 +1,5 @@
+import { BrandLoader } from "@/components/loader/BrandLoader";
+
 export default function Home() {
-  return <main className="min-h-screen" />;
+  return <BrandLoader />;
 }
