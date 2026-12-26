@@ -7,9 +7,105 @@ import * as THREE from "three";
 import { LOADER_MODELS } from "@/config/loader";
 
 export interface LoaderAnimationState {
-  pcProgress: number;
+  keyboardActive: boolean;
   ps5Progress: number;
   xboxProgress: number;
+}
+
+const KEYBOARD_CLONE_COUNT = 3;
+
+interface KeyboardMarqueeProps {
+  animState: MutableRefObject<LoaderAnimationState>;
+}
+
+/**
+ * Seamless infinite horizontal 3D keyboard marquee (Left -> Right)
+ * using a single cached GLB with 3 cloned scene instances.
+ */
+function KeyboardMarquee({ animState }: KeyboardMarqueeProps) {
+  const { scene } = useGLTF(LOADER_MODELS.keyboard);
+  const { viewport } = useThree();
+  const groupRefs = useRef<(THREE.Group | null)[]>([]);
+  const travelDistanceRef = useRef(0);
+
+  // Clone once so all 3 instances share GPU geometries & materials
+  const clones = useMemo(
+    () => Array.from({ length: KEYBOARD_CLONE_COUNT }, () => scene.clone()),
+    [scene]
+  );
+
+  const normalizedScale = useMemo(() => {
+    const box = new THREE.Box3().setFromObject(scene);
+    const size = new THREE.Vector3();
+    box.getSize(size);
+    const maxDim = Math.max(size.x, size.y, size.z) || 1;
+    const isMobile = viewport.width < 4.5;
+    const isTablet = viewport.width >= 4.5 && viewport.width < 6.8;
+    const responsiveFactor = isMobile ? 0.62 : isTablet ? 0.82 : 1;
+    return (2.5 / maxDim) * responsiveFactor;
+  }, [scene, viewport.width]);
+
+  useFrame((state, delta) => {
+    if (!animState.current.keyboardActive) {
+      for (let i = 0; i < KEYBOARD_CLONE_COUNT; i++) {
+        const g = groupRefs.current[i];
+        if (g) g.visible = false;
+      }
+      return;
+    }
+
+    // Clamp delta to prevent large jumps on tab switch
+    const safeDelta = Math.min(delta, 0.05);
+    const spacing = Math.max(viewport.width * 0.65, 3.6);
+    const totalWidth = spacing * KEYBOARD_CLONE_COUNT;
+    const speed = viewport.width < 4.5 ? 2.6 : 3.4;
+
+    travelDistanceRef.current += safeDelta * speed;
+    const dist = travelDistanceRef.current;
+    const halfSpan = totalWidth / 2;
+    const visibleLimit = viewport.width / 2 + 2.2;
+    const elapsed = state.clock.getElapsedTime();
+
+    for (let i = 0; i < KEYBOARD_CLONE_COUNT; i++) {
+      const group = groupRefs.current[i];
+      if (!group) continue;
+
+      const offsetDist = dist - i * spacing;
+      if (offsetDist < 0) {
+        group.visible = false;
+        continue;
+      }
+
+      const wrapped = offsetDist % totalWidth;
+      const x = -halfSpan + wrapped;
+      const isVisible = Math.abs(x) <= visibleLimit;
+
+      group.visible = isVisible;
+      if (!isVisible) continue;
+
+      group.scale.setScalar(normalizedScale);
+      group.position.set(x, Math.sin(elapsed * 1.4 + i * 1.2) * 0.05, -0.75);
+      group.rotation.set(0.32, 0.18 + Math.sin(elapsed * 0.7 + i) * 0.06, -0.06);
+    }
+  });
+
+  return (
+    <>
+      {clones.map((clonedScene, index) => (
+        <group
+          key={index}
+          ref={(el) => {
+            groupRefs.current[index] = el;
+          }}
+          visible={false}
+        >
+          <Center>
+            <primitive object={clonedScene} />
+          </Center>
+        </group>
+      ))}
+    </>
+  );
 }
 
 interface NormalizedModelProps {
@@ -64,8 +160,8 @@ export interface LoaderModelsProps {
 }
 
 /**
- * Loads all three flagship GLB models and drives their sequential
- * pass-through trajectories behind the GEARLY foreground branding.
+ * Loads the Keyboard, PS5, and Xbox Controller GLB models and drives
+ * their trajectories behind the GEARLY foreground branding.
  */
 export function LoaderModels({ animState, onReady }: LoaderModelsProps) {
   const hasNotifiedRef = useRef(false);
@@ -79,22 +175,8 @@ export function LoaderModels({ animState, onReady }: LoaderModelsProps) {
 
   return (
     <>
-      {/* Product 1: Gaming PC — Left to Right */}
-      <NormalizedPassModel
-        url={LOADER_MODELS.gamingPc}
-        targetSpan={2.6}
-        baseRotation={[0.12, 0.45, 0]}
-        onUpdate={(group, vw) => {
-          const p = animState.current.pcProgress;
-          const active = p > 0.001 && p < 0.999;
-          group.visible = active;
-          if (!active) return;
-
-          const margin = vw * 0.75 + 2.2;
-          group.position.set(THREE.MathUtils.lerp(-margin, margin, p), -0.05, -0.5);
-          group.rotation.y = 0.45 + p * 0.55;
-        }}
-      />
+      {/* Product 1: Gaming Keyboard — Infinite Seamless Left -> Right Marquee */}
+      <KeyboardMarquee animState={animState} />
 
       {/* Product 2: PlayStation 5 — Right to Left */}
       <NormalizedPassModel
@@ -134,6 +216,6 @@ export function LoaderModels({ animState, onReady }: LoaderModelsProps) {
   );
 }
 
-useGLTF.preload(LOADER_MODELS.gamingPc);
+useGLTF.preload(LOADER_MODELS.keyboard);
 useGLTF.preload(LOADER_MODELS.ps5);
 useGLTF.preload(LOADER_MODELS.xboxController);
