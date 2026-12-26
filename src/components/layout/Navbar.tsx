@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useGSAP } from "@gsap/react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -13,83 +13,98 @@ import { NavLink3D } from "./NavLink3D";
 gsap.registerPlugin(useGSAP);
 
 /**
- * Premium animated GEARLY navigation bar.
+ * Premium animated GEARLY pill navigation bar.
  * Entrance sequence:
- * 1. Supplied GEARLY logo reveals centered in the viewport.
- * 2. Logo glides smoothly to the left while the navbar expands outward
- *    and navigation links stagger in from center toward the right.
+ * 1. Supplied GEARLY logo reveals horizontally centered at the header's top position.
+ * 2. Pill backdrop expands horizontally from center while the logo glides left
+ *    and navigation links stagger in toward the right.
+ * 3. Remains a centered sticky pill with refined glassmorphism on scroll.
  */
 export function Navbar() {
   const headerRef = useRef<HTMLElement>(null);
-  const backdropRef = useRef<HTMLDivElement>(null);
+  const pillBackdropRef = useRef<HTMLDivElement>(null);
   const logoRef = useRef<HTMLAnchorElement>(null);
   const navListRef = useRef<HTMLUListElement>(null);
   const mobileTriggerRef = useRef<HTMLButtonElement>(null);
 
   const [activeId, setActiveId] = useState<string>(NAV_ITEMS[0].id);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const prefersReducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 24);
+    };
+
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   useGSAP(
     () => {
       const logo = logoRef.current;
-      const backdrop = backdropRef.current;
+      const pillBackdrop = pillBackdropRef.current;
       const navItems = navListRef.current?.querySelectorAll("li");
       const mobileTrigger = mobileTriggerRef.current;
 
       if (!logo) return;
 
       if (prefersReducedMotion) {
-        gsap.set(logo, { x: 0, y: 0, scale: 1, opacity: 1 });
-        if (backdrop) gsap.set(backdrop, { opacity: 1 });
+        gsap.set(logo, { x: 0, scale: 1, opacity: 1 });
+        if (pillBackdrop) gsap.set(pillBackdrop, { scaleX: 1, opacity: 1 });
         if (navItems?.length) gsap.set(navItems, { x: 0, opacity: 1 });
         if (mobileTrigger) gsap.set(mobileTrigger, { x: 0, opacity: 1 });
         return;
       }
 
-      // Measure logo's final top-left slot to compute exact viewport-center offset
+      // Compute horizontal-only offset to center the logo within the header row
       const rect = logo.getBoundingClientRect();
       const dx = window.innerWidth / 2 - (rect.left + rect.width / 2);
-      const dy = window.innerHeight / 2 - (rect.top + rect.height / 2);
 
       const tl = gsap.timeline();
 
-      // Part 1: Centered logo scale & opacity reveal (no bounce)
+      // Part 1: Logo reveals at the header's top position (never vertical center)
       tl.fromTo(
         logo,
-        { x: dx, y: dy, scale: 0.78, opacity: 0 },
+        { x: dx, y: 0, scale: 0.8, opacity: 0 },
         {
           x: dx,
-          y: dy,
-          scale: 1.4,
+          y: 0,
+          scale: 1.15,
           opacity: 1,
-          duration: 0.9,
+          duration: 0.85,
           ease: "power3.out",
         }
       );
 
-      // Part 2: Logo glides to top-left while navbar expands outward
+      // Part 2: Pill expands horizontally from center as logo settles on the left
       tl.to(logo, {
         x: 0,
-        y: 0,
         scale: 1,
-        duration: 0.95,
+        duration: 0.9,
         ease: "expo.inOut",
       });
 
-      if (backdrop) {
+      if (pillBackdrop) {
         tl.fromTo(
-          backdrop,
-          { opacity: 0 },
-          { opacity: 1, duration: 0.7, ease: "power2.out" },
-          "-=0.65"
+          pillBackdrop,
+          { scaleX: 0.18, opacity: 0 },
+          {
+            scaleX: 1,
+            opacity: 1,
+            duration: 0.85,
+            ease: "expo.inOut",
+          },
+          "<"
         );
       }
 
       if (navItems?.length) {
         tl.fromTo(
           navItems,
-          { x: -24, opacity: 0 },
+          { x: -20, opacity: 0 },
           {
             x: 0,
             opacity: 1,
@@ -98,7 +113,7 @@ export function Navbar() {
             ease: "power3.out",
             clearProps: "transform",
           },
-          "-=0.6"
+          "-=0.55"
         );
       }
 
@@ -113,7 +128,7 @@ export function Navbar() {
             ease: "power3.out",
             clearProps: "transform",
           },
-          "-=0.6"
+          "-=0.55"
         );
       }
     },
@@ -123,66 +138,73 @@ export function Navbar() {
   return (
     <header
       ref={headerRef}
-      className="fixed top-0 right-0 left-0 z-50 h-20 overflow-x-clip"
+      className="pointer-events-none fixed top-0 right-0 left-0 z-50 px-4 pt-4 sm:px-6 sm:pt-5"
     >
-      {/* Frosted Obsidian Navbar Backdrop */}
-      <div
-        ref={backdropRef}
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 border-b border-white/[0.06] bg-[#08090D]/80 opacity-0 backdrop-blur-md"
-      />
+      <div className="pointer-events-auto relative mx-auto flex h-14 w-full max-w-[1120px] items-center justify-between px-5 sm:h-[60px] sm:px-7">
+        {/* Pill Glassmorphism Backdrop Layer */}
+        <div
+          ref={pillBackdropRef}
+          aria-hidden="true"
+          className={cn(
+            "pointer-events-none absolute inset-0 origin-center rounded-full border opacity-0 transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300",
+            isScrolled
+              ? "border-white/[0.12] bg-[#08090D]/90 shadow-[0_14px_40px_-12px_rgba(0,0,0,0.85)] backdrop-blur-xl"
+              : "border-white/[0.08] bg-[#08090D]/75 shadow-[0_8px_28px_-12px_rgba(0,0,0,0.65)] backdrop-blur-md"
+          )}
+        />
 
-      <nav
-        aria-label="Primary navigation"
-        className="relative mx-auto flex h-full w-full max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12"
-      >
-        {/* Supplied GEARLY Logo (Left) */}
-        <Link
-          ref={logoRef}
-          href="/"
-          aria-label="GEARLY Home"
-          className="relative z-10 inline-flex shrink-0 items-center opacity-0 will-change-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6FF3D] focus-visible:ring-offset-4 focus-visible:ring-offset-[#08090D] rounded-sm"
+        <nav
+          aria-label="Primary navigation"
+          className="relative z-10 flex w-full items-center justify-between"
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/gearly-logo.png"
-            alt="GEARLY"
-            width={48}
-            height={36}
-            className="h-8 w-auto object-contain brightness-0 invert sm:h-9"
-          />
-        </Link>
+          {/* Supplied GEARLY Logo (Left) */}
+          <Link
+            ref={logoRef}
+            href="/"
+            aria-label="GEARLY Home"
+            className="inline-flex shrink-0 items-center rounded-sm opacity-0 will-change-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6FF3D] focus-visible:ring-offset-4 focus-visible:ring-offset-[#08090D]"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/gearly-logo.png"
+              alt="GEARLY"
+              width={44}
+              height={33}
+              className="h-7 w-auto object-contain brightness-0 invert sm:h-8"
+            />
+          </Link>
 
-        {/* Desktop & Tablet Navigation Links (Right) */}
-        <ul
-          ref={navListRef}
-          className="hidden items-center md:flex md:gap-4 lg:gap-7 xl:gap-9"
-        >
-          {NAV_ITEMS.map((item) => (
-            <li key={item.id} className="opacity-0 will-change-transform">
-              <NavLink3D
-                label={item.label}
-                href={item.href}
-                isActive={activeId === item.id}
-                onClick={() => setActiveId(item.id)}
-              />
-            </li>
-          ))}
-        </ul>
+          {/* Desktop & Tablet Navigation Links (Right) */}
+          <ul
+            ref={navListRef}
+            className="hidden items-center md:flex md:gap-4 lg:gap-6 xl:gap-8"
+          >
+            {NAV_ITEMS.map((item) => (
+              <li key={item.id} className="opacity-0 will-change-transform">
+                <NavLink3D
+                  label={item.label}
+                  href={item.href}
+                  isActive={activeId === item.id}
+                  onClick={() => setActiveId(item.id)}
+                />
+              </li>
+            ))}
+          </ul>
 
-        {/* Mobile Menu Trigger */}
-        <button
-          ref={mobileTriggerRef}
-          type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          aria-expanded={mobileOpen}
-          aria-controls="gearly-mobile-menu"
-          aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-          className="relative z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/[0.1] bg-[#111319] text-[#F5F5F5] opacity-0 transition-colors hover:border-[#C6FF3D]/50 hover:text-[#C6FF3D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6FF3D] md:hidden"
-        >
-          {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-        </button>
-      </nav>
+          {/* Mobile Menu Trigger */}
+          <button
+            ref={mobileTriggerRef}
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-expanded={mobileOpen}
+            aria-controls="gearly-mobile-menu"
+            aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.1] bg-[#111319] text-[#F5F5F5] opacity-0 transition-colors hover:border-[#C6FF3D]/50 hover:text-[#C6FF3D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6FF3D] md:hidden"
+          >
+            {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+          </button>
+        </nav>
+      </div>
 
       {/* Mobile Navigation Drawer */}
       <AnimatePresence>
@@ -193,7 +215,7 @@ export function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -12 }}
             transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-x-0 top-20 bottom-0 z-40 flex flex-col justify-between bg-[#08090D]/95 px-6 py-8 backdrop-blur-xl md:hidden"
+            className="pointer-events-auto fixed inset-x-0 top-20 bottom-0 z-40 flex flex-col justify-between bg-[#08090D]/95 px-6 py-8 backdrop-blur-xl md:hidden"
           >
             <ul className="flex flex-col gap-2">
               {NAV_ITEMS.map((item, idx) => {
