@@ -1,7 +1,15 @@
+const envSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+const isPlaceholderUrl =
+  !envSiteUrl || envSiteUrl.includes("YOUR-NETLIFY-SITE-NAME");
+
 const rawSiteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
+  (!isPlaceholderUrl ? envSiteUrl : "") ||
+  process.env.URL?.trim() ||
   (process.env.VERCEL_PROJECT_PRODUCTION_URL
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL.trim()}`
+    : "") ||
+  (process.env.NODE_ENV === "production"
+    ? "https://gearlyofficial.netlify.app"
     : "");
 
 export const IS_SITE_URL_CONFIGURED = Boolean(rawSiteUrl);

@@ -152,58 +152,70 @@ export const SharedPcStage = memo(function SharedPcStage({
             />
           </Environment>
 
-          <Suspense fallback={null}>
-            <HeroPcModel
-              isFloatingActive={isFloatingActive}
-              stageRef={stageRef}
-              dragRotationRef={pcDragRef}
-            />
-          </Suspense>
+          <SharedStageErrorBoundary>
+            <Suspense fallback={null}>
+              <HeroPcModel
+                isFloatingActive={isFloatingActive}
+                stageRef={stageRef}
+                dragRotationRef={pcDragRef}
+              />
+            </Suspense>
+          </SharedStageErrorBoundary>
 
           {ps5StageRef && mountedModels?.ps5 && (
-            <Suspense fallback={null}>
-              <Ps5ShowcaseModel
-                isFloatingActive={isFloatingActive}
-                stageRef={ps5StageRef}
-                dragRotationRef={ps5DragRef}
-              />
-            </Suspense>
+            <SharedStageErrorBoundary>
+              <Suspense fallback={null}>
+                <Ps5ShowcaseModel
+                  isFloatingActive={isFloatingActive}
+                  stageRef={ps5StageRef}
+                  dragRotationRef={ps5DragRef}
+                />
+              </Suspense>
+            </SharedStageErrorBoundary>
           )}
           {keyboardStageRef && mountedModels?.keyboard && (
-            <Suspense fallback={null}>
-              <KeyboardShowcaseModel
-                isFloatingActive={isFloatingActive}
-                stageRef={keyboardStageRef}
-                dragRotationRef={keyboardDragRef}
-              />
-            </Suspense>
+            <SharedStageErrorBoundary>
+              <Suspense fallback={null}>
+                <KeyboardShowcaseModel
+                  isFloatingActive={isFloatingActive}
+                  stageRef={keyboardStageRef}
+                  dragRotationRef={keyboardDragRef}
+                />
+              </Suspense>
+            </SharedStageErrorBoundary>
           )}
           {mouseStageRef && mountedModels?.mouse && (
-            <Suspense fallback={null}>
-              <MouseShowcaseModel
-                isFloatingActive={isFloatingActive}
-                stageRef={mouseStageRef}
-                dragRotationRef={mouseDragRef}
-              />
-            </Suspense>
+            <SharedStageErrorBoundary>
+              <Suspense fallback={null}>
+                <MouseShowcaseModel
+                  isFloatingActive={isFloatingActive}
+                  stageRef={mouseStageRef}
+                  dragRotationRef={mouseDragRef}
+                />
+              </Suspense>
+            </SharedStageErrorBoundary>
           )}
           {xboxStageRef && mountedModels?.xbox && (
-            <Suspense fallback={null}>
-              <XboxShowcaseModel
-                isFloatingActive={isFloatingActive}
-                stageRef={xboxStageRef}
-                dragRotationRef={xboxDragRef}
-              />
-            </Suspense>
+            <SharedStageErrorBoundary>
+              <Suspense fallback={null}>
+                <XboxShowcaseModel
+                  isFloatingActive={isFloatingActive}
+                  stageRef={xboxStageRef}
+                  dragRotationRef={xboxDragRef}
+                />
+              </Suspense>
+            </SharedStageErrorBoundary>
           )}
           {controllerStageRef && mountedModels?.controller && (
-            <Suspense fallback={null}>
-              <XboxControllerShowcaseModel
-                isFloatingActive={isFloatingActive}
-                stageRef={controllerStageRef}
-                dragRotationRef={controllerDragRef}
-              />
-            </Suspense>
+            <SharedStageErrorBoundary>
+              <Suspense fallback={null}>
+                <XboxControllerShowcaseModel
+                  isFloatingActive={isFloatingActive}
+                  stageRef={controllerStageRef}
+                  dragRotationRef={controllerDragRef}
+                />
+              </Suspense>
+            </SharedStageErrorBoundary>
           )}
         </Canvas>
       </div>

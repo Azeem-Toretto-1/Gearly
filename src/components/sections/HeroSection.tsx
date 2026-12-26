@@ -46,15 +46,14 @@ export function HeroSection({
       const section = sectionRef.current;
       if (!section) return;
 
-      const leftEls = [
+      const fadeEls = [
         "[data-hero-eyebrow]",
-        "[data-hero-heading]",
         "[data-hero-description]",
         "[data-hero-ctas]",
       ];
 
       if (prefersReducedMotion) {
-        gsap.set([...leftEls, "[data-hero-visual]"], {
+        gsap.set([...fadeEls, "[data-hero-heading]", "[data-hero-visual]"], {
           opacity: 1,
           y: 0,
           scale: 1,
@@ -76,29 +75,41 @@ export function HeroSection({
       });
 
       tl.fromTo(
-        leftEls,
-        { opacity: 0, y: 24 },
+        "[data-hero-heading]",
+        { y: 14 },
         {
-          opacity: 1,
           y: 0,
-          duration: 0.85,
-          stagger: 0.11,
+          duration: 0.75,
           ease: "power3.out",
           clearProps: "transform",
         }
-      ).fromTo(
-        "[data-hero-visual]",
-        { opacity: 0, y: 24, scale: 0.96 },
-        {
-          opacity: 1,
-          y: 0,
-          scale: 1,
-          duration: 1.0,
-          ease: "power3.out",
-          clearProps: "transform",
-        },
-        "<+0.12"
-      );
+      )
+        .fromTo(
+          fadeEls,
+          { opacity: 0, y: 20 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.8,
+            stagger: 0.1,
+            ease: "power3.out",
+            clearProps: "transform",
+          },
+          "<"
+        )
+        .fromTo(
+          "[data-hero-visual]",
+          { opacity: 0, y: 24, scale: 0.96 },
+          {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            duration: 1.0,
+            ease: "power3.out",
+            clearProps: "transform",
+          },
+          "<+0.12"
+        );
     },
     {
       scope: sectionRef,
@@ -155,7 +166,7 @@ export function HeroSection({
 
             <h1
               data-hero-heading
-              className="font-sans text-[clamp(2.75rem,5.4vw,4.75rem)] font-bold leading-[0.98] tracking-[-0.035em] text-[#F5F5F5] opacity-0"
+              className="font-sans text-[clamp(2.75rem,5.4vw,4.75rem)] font-bold leading-[0.98] tracking-[-0.035em] text-[#F5F5F5]"
             >
               PLAY DIFFERENT.
               <br />

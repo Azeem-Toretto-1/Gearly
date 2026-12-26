@@ -210,6 +210,7 @@ export function Navbar() {
           <Link
             ref={logoRef}
             href="/"
+            prefetch={false}
             onClick={(e) => {
               e.preventDefault();
               handleNavClick("home");
@@ -289,6 +290,7 @@ export function Navbar() {
                   >
                     <Link
                       href={item.href}
+                      prefetch={false}
                       onClick={(e) => {
                         e.preventDefault();
                         handleNavClick(item.id);

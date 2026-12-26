@@ -177,6 +177,7 @@ export function Footer() {
           >
             <Link
               href="/#"
+              prefetch={false}
               aria-label="GEARLY Home"
               className="inline-flex items-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6FF3D] focus-visible:ring-offset-4 focus-visible:ring-offset-[#08090D]"
             >
@@ -228,6 +229,7 @@ export function Footer() {
                 <li key={item.label}>
                   <Link
                     href={item.href}
+                    prefetch={false}
                     aria-label={item.label}
                     className="group inline-flex cursor-pointer items-center rounded-sm py-0.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-[#C6FF3D] focus-visible:ring-offset-4 focus-visible:ring-offset-[#08090D]"
                   >
