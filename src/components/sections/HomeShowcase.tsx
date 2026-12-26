@@ -13,6 +13,7 @@ import { KeyboardSection } from "./KeyboardSection";
 import { MouseSection } from "./MouseSection";
 import { PcSection } from "./PcSection";
 import { Ps5Section } from "./Ps5Section";
+import { XboxPsSection } from "./XboxPsSection";
 
 const SharedPcStage = dynamic(
   () =>
@@ -79,6 +80,11 @@ export function HomeShowcase() {
   const mouseRightSlotRef = useRef<HTMLDivElement>(null);
   const mouseContentRef = useRef<HTMLDivElement>(null);
 
+  const xboxSectionRef = useRef<HTMLElement>(null);
+  const xboxCenterSlotRef = useRef<HTMLDivElement>(null);
+  const xboxLeftSlotRef = useRef<HTMLDivElement>(null);
+  const xboxContentRef = useRef<HTMLDivElement>(null);
+
   const [isFloatingActive, setIsFloatingActive] = useState(false);
   const prefersReducedMotion = useReducedMotion();
 
@@ -91,6 +97,8 @@ export function HomeShowcase() {
     keyboardSplit: 0,
     keyboardToMouse: 0,
     mouseSplit: 0,
+    mouseToXbox: 0,
+    xboxSplit: 0,
   });
 
   const stageRef = useRef<PcStageState>({
@@ -129,6 +137,15 @@ export function HomeShowcase() {
     visible: false,
   });
 
+  const xboxStageRef = useRef<PcStageState>({
+    screenX: 0.5,
+    screenY: 0.5,
+    heightFraction: 0.54,
+    scrollYaw: 0,
+    opacity: 0,
+    visible: false,
+  });
+
   const syncStageFromDom = useCallback(() => {
     const hero = measureSlot(heroSlotRef.current);
     const pcCenter = measureSlot(pcCenterSlotRef.current);
@@ -139,6 +156,8 @@ export function HomeShowcase() {
     const kbLeft = measureSlot(keyboardLeftSlotRef.current);
     const mouseCenter = measureSlot(mouseCenterSlotRef.current);
     const mouseRight = measureSlot(mouseRightSlotRef.current);
+    const xboxCenter = measureSlot(xboxCenterSlotRef.current);
+    const xboxLeft = measureSlot(xboxLeftSlotRef.current);
 
     const {
       heroToPc,
@@ -149,6 +168,8 @@ export function HomeShowcase() {
       keyboardSplit,
       keyboardToMouse,
       mouseSplit,
+      mouseToXbox,
+      xboxSplit,
     } = progressRef.current;
 
     // 1. Hero -> PC Center -> PC Left
@@ -229,23 +250,52 @@ export function HomeShowcase() {
       kbMouseCarrier.cy > -0.6 &&
       kbMouseCarrier.cy < 1.6;
 
-    // 5. Mouse inherits Keyboard carrier at center, then glides to Mouse Right
-    const finalMouseSlot = lerpSlot(kbMouseCarrier, mouseRight, mouseSplit);
-    const mouseOpacity = Math.min(
+    // 5. Mouse Center -> Mouse Right -> Shared Mouse -> Xbox handoff carrier
+    const mouseSettled = lerpSlot(kbMouseCarrier, mouseRight, mouseSplit);
+    const mouseXboxCarrier = lerpSlot(mouseSettled, xboxCenter, mouseToXbox);
+    const mouseXboxTurn = Math.sin(mouseToXbox * Math.PI) * 0.9;
+
+    const mouseEnterOpacity = Math.min(
       1,
       Math.max(0, (keyboardToMouse - 0.25) / 0.65)
     );
+    const mouseExitOpacity = Math.min(
+      1,
+      Math.max(0, 1 - Math.max(0, mouseToXbox - 0.15) / 0.65)
+    );
+    const mouseOpacity = mouseEnterOpacity * mouseExitOpacity;
 
-    mouseStageRef.current.screenX = finalMouseSlot.cx;
-    mouseStageRef.current.screenY = finalMouseSlot.cy;
-    mouseStageRef.current.heightFraction = finalMouseSlot.hf;
+    mouseStageRef.current.screenX = mouseXboxCarrier.cx;
+    mouseStageRef.current.screenY = mouseXboxCarrier.cy;
+    mouseStageRef.current.heightFraction = mouseXboxCarrier.hf;
     mouseStageRef.current.scrollYaw =
-      -0.6 * (1 - keyboardToMouse) + kbMouseTurn + mouseSplit * 0.15;
+      -0.6 * (1 - keyboardToMouse) +
+      kbMouseTurn +
+      mouseSplit * 0.15 +
+      mouseXboxTurn;
     mouseStageRef.current.opacity = mouseOpacity;
     mouseStageRef.current.visible =
       mouseOpacity > 0.01 &&
-      finalMouseSlot.cy > -0.6 &&
-      finalMouseSlot.cy < 1.6;
+      mouseXboxCarrier.cy > -0.6 &&
+      mouseXboxCarrier.cy < 1.6;
+
+    // 6. Xbox inherits Mouse carrier at center, then glides to Xbox Left
+    const finalXboxSlot = lerpSlot(mouseXboxCarrier, xboxLeft, xboxSplit);
+    const xboxOpacity = Math.min(
+      1,
+      Math.max(0, (mouseToXbox - 0.25) / 0.65)
+    );
+
+    xboxStageRef.current.screenX = finalXboxSlot.cx;
+    xboxStageRef.current.screenY = finalXboxSlot.cy;
+    xboxStageRef.current.heightFraction = finalXboxSlot.hf;
+    xboxStageRef.current.scrollYaw =
+      -0.55 * (1 - mouseToXbox) + mouseXboxTurn - xboxSplit * 0.15;
+    xboxStageRef.current.opacity = xboxOpacity;
+    xboxStageRef.current.visible =
+      xboxOpacity > 0.01 &&
+      finalXboxSlot.cy > -0.6 &&
+      finalXboxSlot.cy < 1.6;
   }, []);
 
   // Sync slot coordinates on mount, scroll, and resize for zero-gap tracking
@@ -269,6 +319,8 @@ export function HomeShowcase() {
       const kbContent = keyboardContentRef.current;
       const mouseSection = mouseSectionRef.current;
       const mouseContent = mouseContentRef.current;
+      const xboxSection = xboxSectionRef.current;
+      const xboxContent = xboxContentRef.current;
       if (
         !pcSection ||
         !pcContent ||
@@ -277,16 +329,21 @@ export function HomeShowcase() {
         !kbSection ||
         !kbContent ||
         !mouseSection ||
-        !mouseContent
+        !mouseContent ||
+        !xboxSection ||
+        !xboxContent
       ) {
         return;
       }
 
       if (prefersReducedMotion) {
-        gsap.set([pcContent, ps5Content, kbContent, mouseContent], {
-          opacity: 1,
-          y: 0,
-        });
+        gsap.set(
+          [pcContent, ps5Content, kbContent, mouseContent, xboxContent],
+          {
+            opacity: 1,
+            y: 0,
+          }
+        );
         progressRef.current.heroToPc = 0;
         progressRef.current.pcSplit = 0;
         progressRef.current.pcToPs5 = 0;
@@ -295,6 +352,8 @@ export function HomeShowcase() {
         progressRef.current.keyboardSplit = 0;
         progressRef.current.keyboardToMouse = 0;
         progressRef.current.mouseSplit = 0;
+        progressRef.current.mouseToXbox = 0;
+        progressRef.current.xboxSplit = 0;
         syncStageFromDom();
 
         ScrollTrigger.create({
@@ -357,6 +416,22 @@ export function HomeShowcase() {
           onLeaveBack: () => {
             progressRef.current.keyboardToMouse = 0;
             progressRef.current.mouseSplit = 0;
+            syncStageFromDom();
+          },
+        });
+
+        ScrollTrigger.create({
+          trigger: xboxSection,
+          start: "top 80%",
+          end: "bottom bottom",
+          onUpdate: (self) => {
+            progressRef.current.mouseToXbox = self.progress > 0.05 ? 1 : 0;
+            progressRef.current.xboxSplit = self.progress > 0.2 ? 1 : 0;
+            syncStageFromDom();
+          },
+          onLeaveBack: () => {
+            progressRef.current.mouseToXbox = 0;
+            progressRef.current.xboxSplit = 0;
             syncStageFromDom();
           },
         });
@@ -526,19 +601,61 @@ export function HomeShowcase() {
           { opacity: 1, y: 0, ease: "power2.out", duration: 0.75 },
           0.25
         );
+
+      // Phase 9: Mouse travels down with scroll and transforms into Xbox at Xbox Section center
+      gsap.to(progressRef.current, {
+        mouseToXbox: 1,
+        ease: "none",
+        scrollTrigger: {
+          trigger: xboxSection,
+          start: "top 95%",
+          end: "top top",
+          scrub: 0.45,
+          onUpdate: syncStageFromDom,
+        },
+      });
+
+      // Phase 10: Xbox glides from center -> left while revealing Xbox & PS content on right
+      const xboxSplitTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: xboxSection,
+          start: "top top",
+          end: "62% bottom",
+          scrub: 0.55,
+          onUpdate: syncStageFromDom,
+        },
+      });
+
+      xboxSplitTl
+        .to(
+          progressRef.current,
+          {
+            xboxSplit: 1,
+            ease: "power2.inOut",
+            duration: 1,
+          },
+          0
+        )
+        .fromTo(
+          xboxContent,
+          { opacity: 0, y: 32 },
+          { opacity: 1, y: 0, ease: "power2.out", duration: 0.75 },
+          0.25
+        );
     },
     { scope: rootRef, dependencies: [prefersReducedMotion, syncStageFromDom] }
   );
 
   return (
     <div ref={rootRef} className="relative w-full bg-[#08090D]">
-      {/* Single persistent 3D Canvas across Hero -> PC -> PS5 -> Keyboard -> Mouse */}
+      {/* Single persistent 3D Canvas across Hero -> PC -> PS5 -> Keyboard -> Mouse -> Xbox PS */}
       <SharedPcStage
         isFloatingActive={isFloatingActive}
         stageRef={stageRef}
         ps5StageRef={ps5StageRef}
         keyboardStageRef={keyboardStageRef}
         mouseStageRef={mouseStageRef}
+        xboxStageRef={xboxStageRef}
       />
 
       <HeroSection
@@ -574,6 +691,13 @@ export function HomeShowcase() {
         centerSlotRef={mouseCenterSlotRef}
         targetSlotRef={mouseRightSlotRef}
         contentRef={mouseContentRef}
+      />
+
+      <XboxPsSection
+        sectionRef={xboxSectionRef}
+        centerSlotRef={xboxCenterSlotRef}
+        targetSlotRef={xboxLeftSlotRef}
+        contentRef={xboxContentRef}
       />
     </div>
   );
