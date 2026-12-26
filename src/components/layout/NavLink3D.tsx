@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { LetterSwap3D } from "@/components/ui/LetterSwap3D";
 import { cn } from "@/lib/utils";
 
 export interface NavLink3DProps {
@@ -22,8 +23,6 @@ export function NavLink3D({
   onClick,
   className,
 }: NavLink3DProps) {
-  const characters = Array.from(label);
-
   return (
     <Link
       href={href}
@@ -35,42 +34,14 @@ export function NavLink3D({
         className
       )}
     >
-      <span
-        aria-hidden="true"
-        className="inline-flex items-center [perspective:600px]"
-      >
-        {characters.map((char, index) => {
-          const displayChar = char === " " ? "\u00A0" : char;
-          return (
-            <span
-              key={`${label}-${index}`}
-              style={{ transitionDelay: `${index * 18}ms` }}
-              className={cn(
-                "relative inline-block h-[1.25em] leading-[1.25em] [transform-style:preserve-3d] transition-transform duration-400 ease-[cubic-bezier(0.16,1,0.3,1)]",
-                "group-hover:[transform:rotateX(-90deg)] group-focus-visible:[transform:rotateX(-90deg)]",
-                "motion-reduce:transition-none motion-reduce:group-hover:[transform:none] motion-reduce:group-focus-visible:[transform:none]"
-              )}
-            >
-              {/* Front face (default state) */}
-              <span
-                className={cn(
-                  "block [backface-visibility:hidden] [transform:translateZ(0.55em)] transition-colors duration-200",
-                  isActive
-                    ? "text-[#F5F5F5]"
-                    : "text-[#9297A3] motion-reduce:group-hover:text-[#C6FF3D]"
-                )}
-              >
-                {displayChar}
-              </span>
-
-              {/* Bottom face (rotates into view on hover/focus) */}
-              <span className="absolute inset-0 block text-[#C6FF3D] [backface-visibility:hidden] [transform:rotateX(90deg)_translateZ(0.55em)]">
-                {displayChar}
-              </span>
-            </span>
-          );
-        })}
-      </span>
+      <LetterSwap3D
+        label={label}
+        defaultColorClass={
+          isActive
+            ? "text-[#F5F5F5]"
+            : "text-[#9297A3] motion-reduce:group-hover:text-[#C6FF3D]"
+        }
+      />
 
       {/* Subtle Electric Lime active indicator */}
       <span
