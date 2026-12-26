@@ -111,5 +111,3 @@ export function XboxShowcaseModel({
     </group>
   );
 }
-
-useGLTF.preload(XBOX_MODEL_PATH);

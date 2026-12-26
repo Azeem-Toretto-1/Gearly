@@ -110,5 +110,3 @@ export function Ps5ShowcaseModel({
     </group>
   );
 }
-
-useGLTF.preload(PS5_MODEL_PATH);

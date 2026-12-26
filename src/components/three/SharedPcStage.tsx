@@ -1,7 +1,13 @@
 "use client";
 
-import { Component, Suspense, type MutableRefObject, type ReactNode } from "react";
-import { Environment } from "@react-three/drei";
+import {
+  Component,
+  memo,
+  Suspense,
+  type MutableRefObject,
+  type ReactNode,
+} from "react";
+import { Environment, Lightformer } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
 import type { DragRotationState } from "@/lib/threeMaterials";
 import { HeroPcModel, type PcStageState } from "./HeroPcModel";
@@ -33,6 +39,7 @@ class SharedStageErrorBoundary extends Component<
 
 export interface SharedPcStageProps {
   isFloatingActive: boolean;
+  isStageActive?: boolean;
   stageRef: MutableRefObject<PcStageState>;
   ps5StageRef?: MutableRefObject<PcStageState>;
   keyboardStageRef?: MutableRefObject<PcStageState>;
@@ -45,14 +52,23 @@ export interface SharedPcStageProps {
   mouseDragRef?: MutableRefObject<DragRotationState>;
   xboxDragRef?: MutableRefObject<DragRotationState>;
   controllerDragRef?: MutableRefObject<DragRotationState>;
+  mountedModels?: {
+    ps5: boolean;
+    keyboard: boolean;
+    mouse: boolean;
+    xbox: boolean;
+    controller: boolean;
+  };
 }
 
 /**
- * Single persistent fixed React Three Fiber stage that carries all 3D hardware
- * seamlessly across Hero -> PC -> PS5 -> Keyboard -> Mouse -> Xbox -> Controller.
+ * Single persistent fixed React Three Fiber stage with an instant procedural
+ * Lightformer studio environment (zero external HDRI fetch) and automatic
+ * frameloop pause when scrolled past the 3D showcase into the footer.
  */
-export function SharedPcStage({
+export const SharedPcStage = memo(function SharedPcStage({
   isFloatingActive,
+  isStageActive = true,
   stageRef,
   ps5StageRef,
   keyboardStageRef,
@@ -65,6 +81,7 @@ export function SharedPcStage({
   mouseDragRef,
   xboxDragRef,
   controllerDragRef,
+  mountedModels,
 }: SharedPcStageProps) {
   return (
     <SharedStageErrorBoundary>
@@ -73,7 +90,8 @@ export function SharedPcStage({
         className="pointer-events-none fixed inset-0 z-20 select-none"
       >
         <Canvas
-          dpr={[1, 2]}
+          frameloop={isStageActive ? "always" : "never"}
+          dpr={[1, 1.5]}
           camera={{ position: [0, 0.15, 5.2], fov: 36 }}
           gl={{
             antialias: true,
@@ -86,17 +104,15 @@ export function SharedPcStage({
           {/* Studio key light */}
           <directionalLight
             position={[4.5, 6, 5]}
-            intensity={2.45}
+            intensity={2.4}
             color="#f5f5f5"
           />
 
           {/* Subtle Electric Lime rim highlight */}
-          <spotLight
+          <directionalLight
             position={[-4.5, 3.5, -3.5]}
-            intensity={3.2}
+            intensity={1.85}
             color="#c6ff3d"
-            angle={0.55}
-            penumbra={1}
           />
 
           {/* Cool slate fill light + subtle interior highlight */}
@@ -108,51 +124,89 @@ export function SharedPcStage({
             color="#c6ff3d"
           />
 
+          {/* Procedural studio Lightformer environment (zero external network fetch) */}
+          <Environment resolution={64} frames={1} environmentIntensity={0.5}>
+            <Lightformer
+              form="rect"
+              intensity={2.2}
+              color="#f5f5f5"
+              scale={[8, 4, 1]}
+              position={[0, 5, 3]}
+              rotation={[Math.PI / 3, 0, 0]}
+            />
+            <Lightformer
+              form="rect"
+              intensity={1.4}
+              color="#c6ff3d"
+              scale={[6, 3, 1]}
+              position={[-5, 2, -3]}
+              rotation={[0, Math.PI / 3, 0]}
+            />
+            <Lightformer
+              form="rect"
+              intensity={0.9}
+              color="#8da2d4"
+              scale={[6, 4, 1]}
+              position={[5, -1, 2]}
+              rotation={[0, -Math.PI / 2.5, 0]}
+            />
+          </Environment>
+
           <Suspense fallback={null}>
-            <Environment preset="city" environmentIntensity={0.45} />
             <HeroPcModel
               isFloatingActive={isFloatingActive}
               stageRef={stageRef}
               dragRotationRef={pcDragRef}
             />
-            {ps5StageRef && (
+          </Suspense>
+
+          {ps5StageRef && mountedModels?.ps5 && (
+            <Suspense fallback={null}>
               <Ps5ShowcaseModel
                 isFloatingActive={isFloatingActive}
                 stageRef={ps5StageRef}
                 dragRotationRef={ps5DragRef}
               />
-            )}
-            {keyboardStageRef && (
+            </Suspense>
+          )}
+          {keyboardStageRef && mountedModels?.keyboard && (
+            <Suspense fallback={null}>
               <KeyboardShowcaseModel
                 isFloatingActive={isFloatingActive}
                 stageRef={keyboardStageRef}
                 dragRotationRef={keyboardDragRef}
               />
-            )}
-            {mouseStageRef && (
+            </Suspense>
+          )}
+          {mouseStageRef && mountedModels?.mouse && (
+            <Suspense fallback={null}>
               <MouseShowcaseModel
                 isFloatingActive={isFloatingActive}
                 stageRef={mouseStageRef}
                 dragRotationRef={mouseDragRef}
               />
-            )}
-            {xboxStageRef && (
+            </Suspense>
+          )}
+          {xboxStageRef && mountedModels?.xbox && (
+            <Suspense fallback={null}>
               <XboxShowcaseModel
                 isFloatingActive={isFloatingActive}
                 stageRef={xboxStageRef}
                 dragRotationRef={xboxDragRef}
               />
-            )}
-            {controllerStageRef && (
+            </Suspense>
+          )}
+          {controllerStageRef && mountedModels?.controller && (
+            <Suspense fallback={null}>
               <XboxControllerShowcaseModel
                 isFloatingActive={isFloatingActive}
                 stageRef={controllerStageRef}
                 dragRotationRef={controllerDragRef}
               />
-            )}
-          </Suspense>
+            </Suspense>
+          )}
         </Canvas>
       </div>
     </SharedStageErrorBoundary>
   );
-}
+});

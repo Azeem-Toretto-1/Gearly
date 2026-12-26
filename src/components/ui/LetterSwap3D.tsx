@@ -33,7 +33,7 @@ export function LetterSwap3D({
             key={`${label}-${index}`}
             style={{ transitionDelay: `${index * 18}ms` }}
             className={cn(
-              "relative inline-block h-[1.25em] leading-[1.25em] [transform-style:preserve-3d] transition-transform duration-400 ease-[cubic-bezier(0.16,1,0.3,1)]",
+              "relative inline-block h-[1.25em] leading-[1.25em] will-change-transform [transform-style:preserve-3d] transition-transform duration-400 ease-[cubic-bezier(0.16,1,0.3,1)]",
               "group-hover:[transform:rotateX(-90deg)] group-focus-visible:[transform:rotateX(-90deg)]",
               "motion-reduce:transition-none motion-reduce:group-hover:[transform:none] motion-reduce:group-focus-visible:[transform:none]"
             )}

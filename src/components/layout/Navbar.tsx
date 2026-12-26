@@ -36,16 +36,21 @@ export function Navbar() {
 
   useEffect(() => {
     const sectionIds = ["home", ...NAV_ITEMS.map((item) => item.id)];
+    const elements = sectionIds
+      .map((id) => ({ id, el: document.getElementById(id) }))
+      .filter((entry): entry is { id: string; el: HTMLElement } => Boolean(entry.el));
 
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 24);
+    let rafId = 0;
+
+    const updateActive = () => {
+      rafId = 0;
+      const scrolled = window.scrollY > 24;
+      setIsScrolled((prev) => (prev === scrolled ? prev : scrolled));
 
       const probeY = window.innerHeight * 0.45;
       let currentId = "home";
 
-      for (const id of sectionIds) {
-        const el = document.getElementById(id);
-        if (!el) continue;
+      for (const { id, el } of elements) {
         const rect = el.getBoundingClientRect();
         if (rect.top <= probeY && rect.bottom > probeY) {
           currentId = id;
@@ -56,12 +61,18 @@ export function Navbar() {
       setActiveId((prev) => (prev === currentId ? prev : currentId));
     };
 
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    window.addEventListener("resize", handleScroll, { passive: true });
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(updateActive);
+    };
+
+    updateActive();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
     return () => {
-      window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("resize", handleScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
     };
   }, []);
 

@@ -111,5 +111,3 @@ export function MouseShowcaseModel({
     </group>
   );
 }
-
-useGLTF.preload(MOUSE_MODEL_PATH);

@@ -3,10 +3,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useGSAP } from "@gsap/react";
+import { useGLTF } from "@react-three/drei";
 import { useReducedMotion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { PcStageState } from "@/components/three/HeroPcModel";
+import { KEYBOARD_MODEL_PATH } from "@/components/three/KeyboardShowcaseModel";
+import { MOUSE_MODEL_PATH } from "@/components/three/MouseShowcaseModel";
+import { PS5_MODEL_PATH } from "@/components/three/Ps5ShowcaseModel";
+import { XBOX_CONTROLLER_MODEL_PATH } from "@/components/three/XboxControllerShowcaseModel";
+import { XBOX_MODEL_PATH } from "@/components/three/XboxShowcaseModel";
 import { useModelDrag } from "@/hooks/useModelDrag";
 import { GearMarqueeSection } from "./GearMarqueeSection";
 import { HeroSection } from "./HeroSection";
@@ -31,22 +37,86 @@ interface SlotMetrics {
   hf: number;
 }
 
-function measureSlot(el: HTMLElement | null): SlotMetrics {
+function clamp(v: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, v));
+}
+
+interface CachedHeroGeometry {
+  cx: number;
+  docCenterY: number;
+  hf: number;
+}
+
+interface CachedStickySlot {
+  cx: number;
+  offsetInSticky: number;
+  hf: number;
+  sectionDocTop: number;
+  sectionMaxScroll: number;
+}
+
+function cacheHeroGeometry(el: HTMLElement | null): CachedHeroGeometry {
   if (!el || typeof window === "undefined") {
-    return { cx: 0.72, cy: 0.5, hf: 0.55 };
+    return { cx: 0.72, docCenterY: 400, hf: 0.58 };
   }
   const rect = el.getBoundingClientRect();
   const vw = window.innerWidth || 1;
   const vh = window.innerHeight || 1;
   return {
     cx: (rect.left + rect.width / 2) / vw,
-    cy: (rect.top + rect.height / 2) / vh,
+    docCenterY: rect.top + window.scrollY + rect.height / 2,
     hf: rect.height / vh,
   };
 }
 
+function cacheStickySlot(
+  slotEl: HTMLElement | null,
+  sectionEl: HTMLElement | null
+): CachedStickySlot {
+  if (!slotEl || !sectionEl || typeof window === "undefined") {
+    return {
+      cx: 0.5,
+      offsetInSticky: 400,
+      hf: 0.54,
+      sectionDocTop: 0,
+      sectionMaxScroll: 1000,
+    };
+  }
+  const vw = window.innerWidth || 1;
+  const vh = window.innerHeight || 1;
+  const slotRect = slotEl.getBoundingClientRect();
+  const secRect = sectionEl.getBoundingClientRect();
+  const stickyEl = slotEl.closest(".sticky") as HTMLElement | null;
+  const stickyTop = stickyEl ? stickyEl.getBoundingClientRect().top : secRect.top;
+
+  return {
+    cx: (slotRect.left + slotRect.width / 2) / vw,
+    offsetInSticky: slotRect.top - stickyTop + slotRect.height / 2,
+    hf: slotRect.height / vh,
+    sectionDocTop: secRect.top + window.scrollY,
+    sectionMaxScroll: Math.max(0, secRect.height - vh),
+  };
+}
+
+function evalHeroSlot(c: CachedHeroGeometry, scrollY: number, vh: number): SlotMetrics {
+  return {
+    cx: c.cx,
+    cy: (c.docCenterY - scrollY) / vh,
+    hf: c.hf,
+  };
+}
+
+function evalStickySlot(c: CachedStickySlot, scrollY: number, vh: number): SlotMetrics {
+  const stickyTop = clamp(c.sectionDocTop - scrollY, 0, c.sectionMaxScroll);
+  return {
+    cx: c.cx,
+    cy: (stickyTop + c.offsetInSticky) / vh,
+    hf: c.hf,
+  };
+}
+
 function lerpSlot(a: SlotMetrics, b: SlotMetrics, t: number): SlotMetrics {
-  const k = Math.min(1, Math.max(0, t));
+  const k = clamp(t, 0, 1);
   return {
     cx: a.cx + (b.cx - a.cx) * k,
     cy: a.cy + (b.cy - a.cy) * k,
@@ -93,7 +163,40 @@ export function HomeShowcase() {
   const controllerContentRef = useRef<HTMLDivElement>(null);
 
   const [isFloatingActive, setIsFloatingActive] = useState(false);
+  const [isStageActive, setIsStageActive] = useState(true);
+  const [mountedModels, setMountedModels] = useState({
+    ps5: false,
+    keyboard: false,
+    mouse: false,
+    xbox: false,
+    controller: false,
+  });
   const prefersReducedMotion = useReducedMotion();
+
+  const modelPaths = {
+    ps5: PS5_MODEL_PATH,
+    keyboard: KEYBOARD_MODEL_PATH,
+    mouse: MOUSE_MODEL_PATH,
+    xbox: XBOX_MODEL_PATH,
+    controller: XBOX_CONTROLLER_MODEL_PATH,
+  } as const;
+
+  const preloadModel = useCallback(
+    (key: keyof typeof modelPaths) => {
+      useGLTF.preload(modelPaths[key]);
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+
+  const unlockModel = useCallback(
+    (key: keyof typeof modelPaths) => {
+      useGLTF.preload(modelPaths[key]);
+      setMountedModels((prev) => (prev[key] ? prev : { ...prev, [key]: true }));
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
 
   const pcDrag = useModelDrag();
   const ps5Drag = useModelDrag();
@@ -171,20 +274,62 @@ export function HomeShowcase() {
     visible: false,
   });
 
+  const cachedSlotsRef = useRef<{
+    vh: number;
+    hero: CachedHeroGeometry;
+    pcCenter: CachedStickySlot;
+    pcLeft: CachedStickySlot;
+    ps5Center: CachedStickySlot;
+    ps5Right: CachedStickySlot;
+    kbCenter: CachedStickySlot;
+    kbLeft: CachedStickySlot;
+    mouseCenter: CachedStickySlot;
+    mouseRight: CachedStickySlot;
+    xboxCenter: CachedStickySlot;
+    xboxLeft: CachedStickySlot;
+    ctrlCenter: CachedStickySlot;
+    ctrlRight: CachedStickySlot;
+  } | null>(null);
+
+  const measureAllSlots = useCallback(() => {
+    cachedSlotsRef.current = {
+      vh: window.innerHeight || 1,
+      hero: cacheHeroGeometry(heroSlotRef.current),
+      pcCenter: cacheStickySlot(pcCenterSlotRef.current, pcSectionRef.current),
+      pcLeft: cacheStickySlot(pcLeftSlotRef.current, pcSectionRef.current),
+      ps5Center: cacheStickySlot(ps5CenterSlotRef.current, ps5SectionRef.current),
+      ps5Right: cacheStickySlot(ps5RightSlotRef.current, ps5SectionRef.current),
+      kbCenter: cacheStickySlot(keyboardCenterSlotRef.current, keyboardSectionRef.current),
+      kbLeft: cacheStickySlot(keyboardLeftSlotRef.current, keyboardSectionRef.current),
+      mouseCenter: cacheStickySlot(mouseCenterSlotRef.current, mouseSectionRef.current),
+      mouseRight: cacheStickySlot(mouseRightSlotRef.current, mouseSectionRef.current),
+      xboxCenter: cacheStickySlot(xboxCenterSlotRef.current, xboxSectionRef.current),
+      xboxLeft: cacheStickySlot(xboxLeftSlotRef.current, xboxSectionRef.current),
+      ctrlCenter: cacheStickySlot(controllerCenterSlotRef.current, controllerSectionRef.current),
+      ctrlRight: cacheStickySlot(controllerRightSlotRef.current, controllerSectionRef.current),
+    };
+  }, []);
+
   const syncStageFromDom = useCallback(() => {
-    const hero = measureSlot(heroSlotRef.current);
-    const pcCenter = measureSlot(pcCenterSlotRef.current);
-    const pcLeft = measureSlot(pcLeftSlotRef.current);
-    const ps5Center = measureSlot(ps5CenterSlotRef.current);
-    const ps5Right = measureSlot(ps5RightSlotRef.current);
-    const kbCenter = measureSlot(keyboardCenterSlotRef.current);
-    const kbLeft = measureSlot(keyboardLeftSlotRef.current);
-    const mouseCenter = measureSlot(mouseCenterSlotRef.current);
-    const mouseRight = measureSlot(mouseRightSlotRef.current);
-    const xboxCenter = measureSlot(xboxCenterSlotRef.current);
-    const xboxLeft = measureSlot(xboxLeftSlotRef.current);
-    const ctrlCenter = measureSlot(controllerCenterSlotRef.current);
-    const ctrlRight = measureSlot(controllerRightSlotRef.current);
+    const cache = cachedSlotsRef.current;
+    if (!cache) return;
+
+    const scrollY = window.scrollY;
+    const vh = cache.vh;
+
+    const hero = evalHeroSlot(cache.hero, scrollY, vh);
+    const pcCenter = evalStickySlot(cache.pcCenter, scrollY, vh);
+    const pcLeft = evalStickySlot(cache.pcLeft, scrollY, vh);
+    const ps5Center = evalStickySlot(cache.ps5Center, scrollY, vh);
+    const ps5Right = evalStickySlot(cache.ps5Right, scrollY, vh);
+    const kbCenter = evalStickySlot(cache.kbCenter, scrollY, vh);
+    const kbLeft = evalStickySlot(cache.kbLeft, scrollY, vh);
+    const mouseCenter = evalStickySlot(cache.mouseCenter, scrollY, vh);
+    const mouseRight = evalStickySlot(cache.mouseRight, scrollY, vh);
+    const xboxCenter = evalStickySlot(cache.xboxCenter, scrollY, vh);
+    const xboxLeft = evalStickySlot(cache.xboxLeft, scrollY, vh);
+    const ctrlCenter = evalStickySlot(cache.ctrlCenter, scrollY, vh);
+    const ctrlRight = evalStickySlot(cache.ctrlRight, scrollY, vh);
 
     const {
       heroToPc,
@@ -498,16 +643,33 @@ export function HomeShowcase() {
     controllerDrag.dragRef,
   ]);
 
-  // Sync slot coordinates on mount, scroll, and resize for zero-gap tracking
+  // Cache slot geometry on mount/resize; sync coordinates via rAF on scroll (zero layout thrashing)
   useEffect(() => {
+    measureAllSlots();
     syncStageFromDom();
-    window.addEventListener("scroll", syncStageFromDom, { passive: true });
-    window.addEventListener("resize", syncStageFromDom, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", syncStageFromDom);
-      window.removeEventListener("resize", syncStageFromDom);
+
+    let rafId = 0;
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        syncStageFromDom();
+      });
     };
-  }, [syncStageFromDom]);
+
+    const onResize = () => {
+      measureAllSlots();
+      syncStageFromDom();
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [measureAllSlots, syncStageFromDom]);
 
   useGSAP(
     () => {
@@ -677,6 +839,7 @@ export function HomeShowcase() {
           start: "top 95%",
           end: "top top",
           scrub: 0.45,
+          onEnter: () => preloadModel("ps5"),
           onUpdate: syncStageFromDom,
         },
       });
@@ -688,6 +851,7 @@ export function HomeShowcase() {
           start: "top top",
           end: "62% bottom",
           scrub: 0.55,
+          onEnter: () => unlockModel("ps5"),
           onUpdate: syncStageFromDom,
         },
       });
@@ -718,6 +882,10 @@ export function HomeShowcase() {
           start: "top 95%",
           end: "top top",
           scrub: 0.45,
+          onEnter: () => {
+            unlockModel("ps5");
+            preloadModel("keyboard");
+          },
           onUpdate: syncStageFromDom,
         },
       });
@@ -729,6 +897,7 @@ export function HomeShowcase() {
           start: "top top",
           end: "62% bottom",
           scrub: 0.55,
+          onEnter: () => unlockModel("keyboard"),
           onUpdate: syncStageFromDom,
         },
       });
@@ -759,6 +928,10 @@ export function HomeShowcase() {
           start: "top 95%",
           end: "top top",
           scrub: 0.45,
+          onEnter: () => {
+            unlockModel("keyboard");
+            preloadModel("mouse");
+          },
           onUpdate: syncStageFromDom,
         },
       });
@@ -770,6 +943,7 @@ export function HomeShowcase() {
           start: "top top",
           end: "62% bottom",
           scrub: 0.55,
+          onEnter: () => unlockModel("mouse"),
           onUpdate: syncStageFromDom,
         },
       });
@@ -800,6 +974,10 @@ export function HomeShowcase() {
           start: "top 95%",
           end: "top top",
           scrub: 0.45,
+          onEnter: () => {
+            unlockModel("mouse");
+            preloadModel("xbox");
+          },
           onUpdate: syncStageFromDom,
         },
       });
@@ -811,6 +989,7 @@ export function HomeShowcase() {
           start: "top top",
           end: "62% bottom",
           scrub: 0.55,
+          onEnter: () => unlockModel("xbox"),
           onUpdate: syncStageFromDom,
         },
       });
@@ -841,6 +1020,10 @@ export function HomeShowcase() {
           start: "top 95%",
           end: "top top",
           scrub: 0.45,
+          onEnter: () => {
+            unlockModel("xbox");
+            preloadModel("controller");
+          },
           onUpdate: syncStageFromDom,
         },
       });
@@ -852,6 +1035,7 @@ export function HomeShowcase() {
           start: "top top",
           end: "62% bottom",
           scrub: 0.55,
+          onEnter: () => unlockModel("controller"),
           onUpdate: syncStageFromDom,
         },
       });
@@ -882,8 +1066,20 @@ export function HomeShowcase() {
           start: "top 95%",
           end: "top top",
           scrub: 0.45,
+          onEnter: () => unlockModel("controller"),
           onUpdate: syncStageFromDom,
         },
+      });
+
+      // Pause SharedPcStage when user scrolls completely past the 3D showcase into Footer
+      ScrollTrigger.create({
+        trigger: rootRef.current,
+        start: "top bottom",
+        end: "bottom top",
+        onEnter: () => setIsStageActive(true),
+        onEnterBack: () => setIsStageActive(true),
+        onLeave: () => setIsStageActive(false),
+        onLeaveBack: () => setIsStageActive(false),
       });
 
       // Phase 12: Controller glides from center -> right while revealing Controller content on left
@@ -914,7 +1110,15 @@ export function HomeShowcase() {
           0.25
         );
     },
-    { scope: rootRef, dependencies: [prefersReducedMotion, syncStageFromDom] }
+    {
+      scope: rootRef,
+      dependencies: [
+        prefersReducedMotion,
+        syncStageFromDom,
+        preloadModel,
+        unlockModel,
+      ],
+    }
   );
 
   return (
@@ -922,6 +1126,7 @@ export function HomeShowcase() {
       {/* Single persistent 3D Canvas across Hero -> PC -> PS5 -> Keyboard -> Mouse -> Xbox -> Controller */}
       <SharedPcStage
         isFloatingActive={isFloatingActive}
+        isStageActive={isStageActive}
         stageRef={stageRef}
         ps5StageRef={ps5StageRef}
         keyboardStageRef={keyboardStageRef}
@@ -934,6 +1139,7 @@ export function HomeShowcase() {
         mouseDragRef={mouseDrag.dragRef}
         xboxDragRef={xboxDrag.dragRef}
         controllerDragRef={controllerDrag.dragRef}
+        mountedModels={mountedModels}
       />
 
       <HeroSection

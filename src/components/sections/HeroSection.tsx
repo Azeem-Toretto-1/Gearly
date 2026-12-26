@@ -121,6 +121,7 @@ export function HeroSection({
           glow={0.5}
           haze={0.28}
           opacity={0.42}
+          maxDevicePixelRatio={1}
           followMouse
           mouseInfluence={0.1}
           cursorShadow

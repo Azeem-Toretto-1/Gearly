@@ -111,5 +111,3 @@ export function XboxControllerShowcaseModel({
     </group>
   );
 }
-
-useGLTF.preload(XBOX_CONTROLLER_MODEL_PATH);

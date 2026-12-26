@@ -111,5 +111,3 @@ export function KeyboardShowcaseModel({
     </group>
   );
 }
-
-useGLTF.preload(KEYBOARD_MODEL_PATH);
