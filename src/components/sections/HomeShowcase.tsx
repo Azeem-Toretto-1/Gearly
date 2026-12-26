@@ -7,6 +7,7 @@ import { useReducedMotion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { PcStageState } from "@/components/three/HeroPcModel";
+import { useModelDrag } from "@/hooks/useModelDrag";
 import { GearMarqueeSection } from "./GearMarqueeSection";
 import { HeroSection } from "./HeroSection";
 import { KeyboardSection } from "./KeyboardSection";
@@ -93,6 +94,13 @@ export function HomeShowcase() {
 
   const [isFloatingActive, setIsFloatingActive] = useState(false);
   const prefersReducedMotion = useReducedMotion();
+
+  const pcDrag = useModelDrag();
+  const ps5Drag = useModelDrag();
+  const keyboardDrag = useModelDrag();
+  const mouseDrag = useModelDrag();
+  const xboxDrag = useModelDrag();
+  const controllerDrag = useModelDrag();
 
   const progressRef = useRef({
     heroToPc: 0,
@@ -355,6 +363,140 @@ export function HomeShowcase() {
       finalCtrlSlot.cy > -0.6 &&
       finalCtrlSlot.cy < 1.6;
   }, []);
+
+  // Unified active-model drag fallback so models remain draggable even mid-transition
+  useEffect(() => {
+    let activeKey:
+      | "pc"
+      | "ps5"
+      | "keyboard"
+      | "mouse"
+      | "xbox"
+      | "controller"
+      | null = null;
+    let activePointerId: number | null = null;
+    let lastX = 0;
+    let lastY = 0;
+
+    const getDragByKey = (key: NonNullable<typeof activeKey>) => {
+      switch (key) {
+        case "pc":
+          return pcDrag.dragRef.current;
+        case "ps5":
+          return ps5Drag.dragRef.current;
+        case "keyboard":
+          return keyboardDrag.dragRef.current;
+        case "mouse":
+          return mouseDrag.dragRef.current;
+        case "xbox":
+          return xboxDrag.dragRef.current;
+        case "controller":
+          return controllerDrag.dragRef.current;
+      }
+    };
+
+    const isHitOnStage = (
+      stage: PcStageState,
+      clientX: number,
+      clientY: number
+    ) => {
+      if (!stage.visible || (stage.opacity ?? 1) < 0.25) return false;
+      const vw = window.innerWidth || 1;
+      const vh = window.innerHeight || 1;
+      const cx = stage.screenX * vw;
+      const cy = stage.screenY * vh;
+      const halfSpan = Math.max(120, stage.heightFraction * vh * 0.45);
+      return (
+        Math.abs(clientX - cx) <= halfSpan &&
+        Math.abs(clientY - cy) <= halfSpan
+      );
+    };
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target?.closest(
+          "a, button, input, textarea, select, header, footer, [data-slot-dragging]"
+        )
+      ) {
+        return;
+      }
+
+      // If any slot already started dragging, don't double-handle
+      if (
+        pcDrag.dragRef.current.isDragging ||
+        ps5Drag.dragRef.current.isDragging ||
+        keyboardDrag.dragRef.current.isDragging ||
+        mouseDrag.dragRef.current.isDragging ||
+        xboxDrag.dragRef.current.isDragging ||
+        controllerDrag.dragRef.current.isDragging
+      ) {
+        return;
+      }
+
+      const candidates: Array<[NonNullable<typeof activeKey>, PcStageState]> = [
+        ["controller", controllerStageRef.current],
+        ["xbox", xboxStageRef.current],
+        ["mouse", mouseStageRef.current],
+        ["keyboard", keyboardStageRef.current],
+        ["ps5", ps5StageRef.current],
+        ["pc", stageRef.current],
+      ];
+
+      for (const [key, stage] of candidates) {
+        if (isHitOnStage(stage, e.clientX, e.clientY)) {
+          activeKey = key;
+          activePointerId = e.pointerId;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          getDragByKey(key).isDragging = true;
+          break;
+        }
+      }
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (!activeKey || activePointerId !== e.pointerId) return;
+      const drag = getDragByKey(activeKey);
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+
+      drag.targetYaw += dx * 0.0085;
+      drag.targetPitch = Math.max(
+        -0.65,
+        Math.min(0.65, drag.targetPitch + dy * 0.0065)
+      );
+    };
+
+    const onPointerUp = (e: PointerEvent) => {
+      if (!activeKey || activePointerId !== e.pointerId) return;
+      getDragByKey(activeKey).isDragging = false;
+      activeKey = null;
+      activePointerId = null;
+    };
+
+    window.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerUp);
+
+    return () => {
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerUp);
+    };
+  }, [
+    pcDrag.dragRef,
+    ps5Drag.dragRef,
+    keyboardDrag.dragRef,
+    mouseDrag.dragRef,
+    xboxDrag.dragRef,
+    controllerDrag.dragRef,
+  ]);
 
   // Sync slot coordinates on mount, scroll, and resize for zero-gap tracking
   useEffect(() => {
@@ -786,10 +928,17 @@ export function HomeShowcase() {
         mouseStageRef={mouseStageRef}
         xboxStageRef={xboxStageRef}
         controllerStageRef={controllerStageRef}
+        pcDragRef={pcDrag.dragRef}
+        ps5DragRef={ps5Drag.dragRef}
+        keyboardDragRef={keyboardDrag.dragRef}
+        mouseDragRef={mouseDrag.dragRef}
+        xboxDragRef={xboxDrag.dragRef}
+        controllerDragRef={controllerDrag.dragRef}
       />
 
       <HeroSection
         visualSlotRef={heroSlotRef}
+        dragHandlers={pcDrag.handlers}
         onRevealComplete={() => setIsFloatingActive(true)}
       />
 
@@ -800,6 +949,7 @@ export function HomeShowcase() {
         centerSlotRef={pcCenterSlotRef}
         targetSlotRef={pcLeftSlotRef}
         contentRef={pcContentRef}
+        dragHandlers={pcDrag.handlers}
       />
 
       <Ps5Section
@@ -807,6 +957,7 @@ export function HomeShowcase() {
         centerSlotRef={ps5CenterSlotRef}
         targetSlotRef={ps5RightSlotRef}
         contentRef={ps5ContentRef}
+        dragHandlers={ps5Drag.handlers}
       />
 
       <KeyboardSection
@@ -814,6 +965,7 @@ export function HomeShowcase() {
         centerSlotRef={keyboardCenterSlotRef}
         targetSlotRef={keyboardLeftSlotRef}
         contentRef={keyboardContentRef}
+        dragHandlers={keyboardDrag.handlers}
       />
 
       <MouseSection
@@ -821,6 +973,7 @@ export function HomeShowcase() {
         centerSlotRef={mouseCenterSlotRef}
         targetSlotRef={mouseRightSlotRef}
         contentRef={mouseContentRef}
+        dragHandlers={mouseDrag.handlers}
       />
 
       <XboxPsSection
@@ -828,6 +981,7 @@ export function HomeShowcase() {
         centerSlotRef={xboxCenterSlotRef}
         targetSlotRef={xboxLeftSlotRef}
         contentRef={xboxContentRef}
+        dragHandlers={xboxDrag.handlers}
       />
 
       <XboxControllerSection
@@ -835,6 +989,7 @@ export function HomeShowcase() {
         centerSlotRef={controllerCenterSlotRef}
         targetSlotRef={controllerRightSlotRef}
         contentRef={controllerContentRef}
+        dragHandlers={controllerDrag.handlers}
       />
     </div>
   );

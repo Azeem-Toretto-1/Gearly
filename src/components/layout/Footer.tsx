@@ -229,7 +229,7 @@ export function Footer() {
                   <Link
                     href={item.href}
                     aria-label={item.label}
-                    className="group inline-flex items-center rounded-sm py-0.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-[#C6FF3D] focus-visible:ring-offset-4 focus-visible:ring-offset-[#08090D]"
+                    className="group inline-flex cursor-pointer items-center rounded-sm py-0.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-[#C6FF3D] focus-visible:ring-offset-4 focus-visible:ring-offset-[#08090D]"
                   >
                     <LetterSwap3D label={item.label} />
                   </Link>

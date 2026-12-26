@@ -1,6 +1,6 @@
 "use client";
 
-import type { RefObject } from "react";
+import type { HTMLAttributes, RefObject } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { StarBorderButton } from "@/components/ui/StarBorderButton";
 
@@ -9,6 +9,7 @@ export interface Ps5SectionProps {
   centerSlotRef: RefObject<HTMLDivElement | null>;
   targetSlotRef: RefObject<HTMLDivElement | null>;
   contentRef: RefObject<HTMLDivElement | null>;
+  dragHandlers?: HTMLAttributes<HTMLDivElement>;
 }
 
 const PS5_CATEGORY_CONTENT = {
@@ -29,6 +30,7 @@ export function Ps5Section({
   centerSlotRef,
   targetSlotRef,
   contentRef,
+  dragHandlers,
 }: Ps5SectionProps) {
   return (
     <section
@@ -50,17 +52,18 @@ export function Ps5Section({
         {/* Centered Arrival Target Slot */}
         <div
           ref={centerSlotRef}
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-1/2 h-[380px] w-[320px] -translate-x-1/2 -translate-y-1/2 sm:h-[460px] sm:w-[440px] lg:h-[580px] lg:w-[540px]"
+          aria-label="Drag to rotate 3D PlayStation 5"
+          className="absolute top-1/2 left-1/2 z-20 h-[380px] w-[320px] -translate-x-1/2 -translate-y-1/2 cursor-grab touch-none select-none active:cursor-grabbing sm:h-[460px] sm:w-[440px] lg:h-[580px] lg:w-[540px]"
+          {...dragHandlers}
         />
 
         {/* Opposite Split Layout Grid */}
-        <div className="relative z-30 mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-12">
+        <div className="pointer-events-none relative z-30 mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-12">
           <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-12">
             {/* Left Column: Minimal Category Content (revealed on scroll) */}
             <div
               ref={contentRef}
-              className="order-2 flex flex-col items-start gap-5 opacity-0 lg:order-1 lg:col-span-6 lg:gap-6"
+              className="pointer-events-auto order-2 flex flex-col items-start gap-5 opacity-0 lg:order-1 lg:col-span-6 lg:gap-6"
             >
               <span className="inline-flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.2em] text-[#C6FF3D]">
                 <span
@@ -89,8 +92,9 @@ export function Ps5Section({
             {/* Right Column: Final PS5 3D Slot */}
             <div
               ref={targetSlotRef}
-              aria-hidden="true"
-              className="pointer-events-none order-1 h-[290px] w-full sm:h-[380px] lg:order-2 lg:col-span-6 lg:h-[540px]"
+              aria-label="Drag to rotate 3D PlayStation 5"
+              className="pointer-events-auto order-1 h-[290px] w-full cursor-grab touch-none select-none active:cursor-grabbing sm:h-[380px] lg:order-2 lg:col-span-6 lg:h-[540px]"
+              {...dragHandlers}
             />
           </div>
         </div>

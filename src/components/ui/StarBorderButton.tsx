@@ -26,7 +26,7 @@ export function StarBorderButton({
         <button
           type={type}
           className={cn(
-            "group relative inline-flex w-full cursor-pointer items-center justify-center overflow-hidden rounded-full p-[1.5px] transition-transform duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6FF3D] focus-visible:ring-offset-4 focus-visible:ring-offset-[#08090D] sm:w-auto",
+            "group relative inline-flex w-full cursor-pointer items-center justify-center overflow-hidden rounded-full p-[1.5px] transition-transform duration-200 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6FF3D] focus-visible:ring-offset-4 focus-visible:ring-offset-[#08090D] sm:w-auto",
             className
           )}
           {...props}

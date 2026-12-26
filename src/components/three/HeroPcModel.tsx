@@ -9,6 +9,8 @@ import { HERO_PC_MODEL } from "@/config/hero";
 import {
   applySceneOpacity,
   collectMaterialRecords,
+  stepDragRotation,
+  type DragRotationState,
   type MaterialOpacityRecord,
 } from "@/lib/threeMaterials";
 
@@ -30,6 +32,7 @@ export interface PcStageState {
 export interface HeroPcModelProps {
   isFloatingActive: boolean;
   stageRef?: MutableRefObject<PcStageState>;
+  dragRotationRef?: MutableRefObject<DragRotationState>;
 }
 
 const BASE_ROTATION_Y = -0.42;
@@ -40,7 +43,11 @@ const BASE_ROTATION_X = 0.06;
  * stable normalized responsive scale, optional shared stage positioning/opacity,
  * and subtle post-reveal floating motion.
  */
-export function HeroPcModel({ isFloatingActive, stageRef }: HeroPcModelProps) {
+export function HeroPcModel({
+  isFloatingActive,
+  stageRef,
+  dragRotationRef,
+}: HeroPcModelProps) {
   const { scene } = useGLTF(HERO_PC_MODEL.path);
   const { viewport } = useThree();
   const prefersReducedMotion = useReducedMotion();
@@ -101,11 +108,12 @@ export function HeroPcModel({ isFloatingActive, stageRef }: HeroPcModelProps) {
         viewport.width * 0.76
       );
 
+      const drag = stepDragRotation(dragRotationRef?.current, safeDelta);
       group.scale.setScalar(baseScale * targetWorldSpan);
       group.position.set(worldX, worldY + floatY, 0);
       group.rotation.set(
-        BASE_ROTATION_X + floatRotX,
-        BASE_ROTATION_Y + stage.scrollYaw + floatRotY,
+        BASE_ROTATION_X + floatRotX + drag.pitch,
+        BASE_ROTATION_Y + stage.scrollYaw + floatRotY + drag.yaw,
         0
       );
       return;

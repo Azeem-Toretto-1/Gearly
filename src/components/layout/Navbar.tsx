@@ -27,20 +27,52 @@ export function Navbar() {
   const navListRef = useRef<HTMLUListElement>(null);
   const mobileTriggerRef = useRef<HTMLButtonElement>(null);
 
-  const [activeId, setActiveId] = useState<string>(NAV_ITEMS[0].id);
+  const [activeId, setActiveId] = useState<string>("home");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
+    const sectionIds = ["home", ...NAV_ITEMS.map((item) => item.id)];
+
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 24);
+
+      const probeY = window.innerHeight * 0.45;
+      let currentId = "home";
+
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= probeY && rect.bottom > probeY) {
+          currentId = id;
+          break;
+        }
+      }
+
+      setActiveId((prev) => (prev === currentId ? prev : currentId));
     };
 
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    window.addEventListener("resize", handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
+    };
   }, []);
+
+  const handleNavClick = (id: string) => {
+    setActiveId(id);
+    setMobileOpen(false);
+    if (id === "home") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    const target = document.getElementById(id);
+    target?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   useGSAP(
     () => {
@@ -161,8 +193,13 @@ export function Navbar() {
           <Link
             ref={logoRef}
             href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              handleNavClick("home");
+            }}
             aria-label="GEARLY Home"
-            className="inline-flex shrink-0 items-center rounded-sm opacity-0 will-change-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6FF3D] focus-visible:ring-offset-4 focus-visible:ring-offset-[#08090D]"
+            aria-current={activeId === "home" ? "page" : undefined}
+            className="inline-flex shrink-0 cursor-pointer items-center rounded-sm opacity-0 will-change-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6FF3D] focus-visible:ring-offset-4 focus-visible:ring-offset-[#08090D]"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -185,7 +222,7 @@ export function Navbar() {
                   label={item.label}
                   href={item.href}
                   isActive={activeId === item.id}
-                  onClick={() => setActiveId(item.id)}
+                  onClick={() => handleNavClick(item.id)}
                 />
               </li>
             ))}
@@ -199,7 +236,7 @@ export function Navbar() {
             aria-expanded={mobileOpen}
             aria-controls="gearly-mobile-menu"
             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.1] bg-[#111319] text-[#F5F5F5] opacity-0 transition-colors hover:border-[#C6FF3D]/50 hover:text-[#C6FF3D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6FF3D] md:hidden"
+            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/[0.1] bg-[#111319] text-[#F5F5F5] opacity-0 transition-colors hover:border-[#C6FF3D]/50 hover:text-[#C6FF3D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6FF3D] md:hidden"
           >
             {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
@@ -235,12 +272,12 @@ export function Navbar() {
                   >
                     <Link
                       href={item.href}
-                      onClick={() => {
-                        setActiveId(item.id);
-                        setMobileOpen(false);
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleNavClick(item.id);
                       }}
                       className={cn(
-                        "flex items-center justify-between border-b border-white/[0.06] py-4 text-lg font-semibold tracking-[0.14em] uppercase transition-colors",
+                        "flex cursor-pointer items-center justify-between border-b border-white/[0.06] py-4 text-lg font-semibold tracking-[0.14em] uppercase transition-colors",
                         isActive
                           ? "text-[#C6FF3D]"
                           : "text-[#F5F5F5] active:text-[#C6FF3D]"

@@ -3,6 +3,7 @@
 import { Component, Suspense, type MutableRefObject, type ReactNode } from "react";
 import { Environment } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
+import type { DragRotationState } from "@/lib/threeMaterials";
 import { HeroPcModel, type PcStageState } from "./HeroPcModel";
 import { KeyboardShowcaseModel } from "./KeyboardShowcaseModel";
 import { MouseShowcaseModel } from "./MouseShowcaseModel";
@@ -38,11 +39,17 @@ export interface SharedPcStageProps {
   mouseStageRef?: MutableRefObject<PcStageState>;
   xboxStageRef?: MutableRefObject<PcStageState>;
   controllerStageRef?: MutableRefObject<PcStageState>;
+  pcDragRef?: MutableRefObject<DragRotationState>;
+  ps5DragRef?: MutableRefObject<DragRotationState>;
+  keyboardDragRef?: MutableRefObject<DragRotationState>;
+  mouseDragRef?: MutableRefObject<DragRotationState>;
+  xboxDragRef?: MutableRefObject<DragRotationState>;
+  controllerDragRef?: MutableRefObject<DragRotationState>;
 }
 
 /**
- * Single persistent fixed React Three Fiber stage that carries the 3D hardware
- * seamlessly across Hero -> Gaming PC -> PlayStation 5 -> Gaming Keyboard -> Gaming Mouse.
+ * Single persistent fixed React Three Fiber stage that carries all 3D hardware
+ * seamlessly across Hero -> PC -> PS5 -> Keyboard -> Mouse -> Xbox -> Controller.
  */
 export function SharedPcStage({
   isFloatingActive,
@@ -52,6 +59,12 @@ export function SharedPcStage({
   mouseStageRef,
   xboxStageRef,
   controllerStageRef,
+  pcDragRef,
+  ps5DragRef,
+  keyboardDragRef,
+  mouseDragRef,
+  xboxDragRef,
+  controllerDragRef,
 }: SharedPcStageProps) {
   return (
     <SharedStageErrorBoundary>
@@ -100,35 +113,41 @@ export function SharedPcStage({
             <HeroPcModel
               isFloatingActive={isFloatingActive}
               stageRef={stageRef}
+              dragRotationRef={pcDragRef}
             />
             {ps5StageRef && (
               <Ps5ShowcaseModel
                 isFloatingActive={isFloatingActive}
                 stageRef={ps5StageRef}
+                dragRotationRef={ps5DragRef}
               />
             )}
             {keyboardStageRef && (
               <KeyboardShowcaseModel
                 isFloatingActive={isFloatingActive}
                 stageRef={keyboardStageRef}
+                dragRotationRef={keyboardDragRef}
               />
             )}
             {mouseStageRef && (
               <MouseShowcaseModel
                 isFloatingActive={isFloatingActive}
                 stageRef={mouseStageRef}
+                dragRotationRef={mouseDragRef}
               />
             )}
             {xboxStageRef && (
               <XboxShowcaseModel
                 isFloatingActive={isFloatingActive}
                 stageRef={xboxStageRef}
+                dragRotationRef={xboxDragRef}
               />
             )}
             {controllerStageRef && (
               <XboxControllerShowcaseModel
                 isFloatingActive={isFloatingActive}
                 stageRef={controllerStageRef}
+                dragRotationRef={controllerDragRef}
               />
             )}
           </Suspense>

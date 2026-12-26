@@ -8,6 +8,8 @@ import * as THREE from "three";
 import {
   applySceneOpacity,
   collectMaterialRecords,
+  stepDragRotation,
+  type DragRotationState,
   type MaterialOpacityRecord,
 } from "@/lib/threeMaterials";
 import type { PcStageState } from "./HeroPcModel";
@@ -17,6 +19,7 @@ export const PS5_MODEL_PATH = "/models/playstation/PlayStation_5.glb";
 export interface Ps5ShowcaseModelProps {
   isFloatingActive: boolean;
   stageRef: MutableRefObject<PcStageState>;
+  dragRotationRef?: MutableRefObject<DragRotationState>;
 }
 
 const BASE_ROTATION_Y = -0.52;
@@ -29,6 +32,7 @@ const BASE_ROTATION_X = 0.08;
 export function Ps5ShowcaseModel({
   isFloatingActive,
   stageRef,
+  dragRotationRef,
 }: Ps5ShowcaseModelProps) {
   const { scene } = useGLTF(PS5_MODEL_PATH);
   const { viewport } = useThree();
@@ -84,11 +88,12 @@ export function Ps5ShowcaseModel({
       viewport.width * 0.76
     );
 
+    const drag = stepDragRotation(dragRotationRef?.current, safeDelta);
     group.scale.setScalar(baseScale * targetWorldSpan);
     group.position.set(worldX, worldY + floatY, 0);
     group.rotation.set(
-      BASE_ROTATION_X,
-      BASE_ROTATION_Y + stage.scrollYaw + floatRotY,
+      BASE_ROTATION_X + drag.pitch,
+      BASE_ROTATION_Y + stage.scrollYaw + floatRotY + drag.yaw,
       0
     );
   });

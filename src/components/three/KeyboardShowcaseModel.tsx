@@ -8,6 +8,8 @@ import * as THREE from "three";
 import {
   applySceneOpacity,
   collectMaterialRecords,
+  stepDragRotation,
+  type DragRotationState,
   type MaterialOpacityRecord,
 } from "@/lib/threeMaterials";
 import type { PcStageState } from "./HeroPcModel";
@@ -18,6 +20,7 @@ export const KEYBOARD_MODEL_PATH =
 export interface KeyboardShowcaseModelProps {
   isFloatingActive: boolean;
   stageRef: MutableRefObject<PcStageState>;
+  dragRotationRef?: MutableRefObject<DragRotationState>;
 }
 
 const BASE_ROTATION_X = 0.42;
@@ -30,6 +33,7 @@ const BASE_ROTATION_Y = 0.24;
 export function KeyboardShowcaseModel({
   isFloatingActive,
   stageRef,
+  dragRotationRef,
 }: KeyboardShowcaseModelProps) {
   const { scene } = useGLTF(KEYBOARD_MODEL_PATH);
   const { viewport } = useThree();
@@ -85,11 +89,12 @@ export function KeyboardShowcaseModel({
       viewport.width * 0.8
     );
 
+    const drag = stepDragRotation(dragRotationRef?.current, safeDelta);
     group.scale.setScalar(baseScale * targetWorldSpan);
     group.position.set(worldX, worldY + floatY, 0);
     group.rotation.set(
-      BASE_ROTATION_X,
-      BASE_ROTATION_Y + stage.scrollYaw + floatRotY,
+      BASE_ROTATION_X + drag.pitch,
+      BASE_ROTATION_Y + stage.scrollYaw + floatRotY + drag.yaw,
       0
     );
   });

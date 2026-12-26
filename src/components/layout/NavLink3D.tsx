@@ -30,7 +30,7 @@ export function NavLink3D({
       aria-label={label}
       aria-current={isActive ? "page" : undefined}
       className={cn(
-        "group relative inline-flex flex-col items-center py-1.5 text-[12px] font-medium tracking-[0.14em] uppercase outline-none focus-visible:ring-2 focus-visible:ring-[#C6FF3D] focus-visible:ring-offset-4 focus-visible:ring-offset-[#08090D] rounded-sm xl:text-[13px]",
+        "group relative inline-flex cursor-pointer flex-col items-center py-1.5 text-[12px] font-medium tracking-[0.14em] uppercase outline-none focus-visible:ring-2 focus-visible:ring-[#C6FF3D] focus-visible:ring-offset-4 focus-visible:ring-offset-[#08090D] rounded-sm xl:text-[13px]",
         className
       )}
     >

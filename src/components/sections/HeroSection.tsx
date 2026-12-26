@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type RefObject } from "react";
+import { useRef, useState, type HTMLAttributes, type RefObject } from "react";
 import dynamic from "next/dynamic";
 import { useGSAP } from "@gsap/react";
 import { useReducedMotion } from "framer-motion";
@@ -21,6 +21,7 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 export interface HeroSectionProps {
   /** Optional external slot ref when driven by SharedPcStage */
   visualSlotRef?: RefObject<HTMLDivElement | null>;
+  dragHandlers?: HTMLAttributes<HTMLDivElement>;
   onRevealComplete?: () => void;
 }
 
@@ -30,6 +31,7 @@ export interface HeroSectionProps {
  */
 export function HeroSection({
   visualSlotRef,
+  dragHandlers,
   onRevealComplete,
 }: HeroSectionProps = {}) {
   const sectionRef = useRef<HTMLElement>(null);
@@ -100,6 +102,7 @@ export function HeroSection({
 
   return (
     <section
+      id="home"
       ref={sectionRef}
       aria-label="GEARLY Hero"
       className="relative flex min-h-[100svh] w-full items-center overflow-x-clip bg-[#08090D] pt-28 pb-12 sm:pt-32 sm:pb-16 lg:pt-28 lg:pb-14"
@@ -177,7 +180,9 @@ export function HeroSection({
           <div
             ref={visualSlotRef}
             data-hero-visual
-            className="relative h-[360px] w-full opacity-0 sm:h-[440px] md:h-[500px] lg:col-span-6 lg:h-[560px] xl:h-[620px]"
+            aria-label="Drag to rotate 3D Gaming PC"
+            className="relative h-[360px] w-full cursor-grab touch-none select-none opacity-0 active:cursor-grabbing sm:h-[440px] md:h-[500px] lg:col-span-6 lg:h-[560px] xl:h-[620px]"
+            {...dragHandlers}
           >
             {!visualSlotRef && (
               <HeroPcCanvas isFloatingActive={isFloatingActive} />
