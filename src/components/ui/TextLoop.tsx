@@ -21,7 +21,6 @@ const EDGE_PAD = 6;
 const FADE_STEPS = 8;
 const MAX_FLING = 2600;
 const MAX_BOOST = 1600;
-const ICON_SLOT = "\u00A0\u00A0\u00A0\u00A0\u00A0";
 
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
@@ -29,15 +28,8 @@ const useIsomorphicLayoutEffect =
 export type TextLoopShape = "wave" | "circle" | "infinity" | "arch" | "line";
 export type TextLoopDirection = "forward" | "reverse";
 
-export interface TextLoopItem {
-  label: string;
-  iconSrc?: string;
-}
-
 export interface TextLoopProps {
   text?: string;
-  items?: readonly TextLoopItem[];
-  iconSize?: number;
   shape?: TextLoopShape;
   path?: string;
   speed?: number;
@@ -64,11 +56,6 @@ export interface TextLoopProps {
   outlineWidth?: number;
   className?: string;
   style?: CSSProperties;
-}
-
-interface SlotMetric {
-  unitOffset: number;
-  itemIndex: number;
 }
 
 const smootherstep = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
@@ -177,8 +164,6 @@ const inkOn = (color: string) => {
 
 export default function TextLoop({
   text = "React ✦ Bits",
-  items,
-  iconSize = 52,
   shape = "wave",
   path,
   speed = 90,
@@ -215,23 +200,13 @@ export default function TextLoop({
   const tailRef = useRef<SVGTextPathElement>(null);
   const crossHeadRef = useRef<SVGTextPathElement>(null);
   const crossTailRef = useRef<SVGTextPathElement>(null);
-  const iconRefs = useRef<(SVGImageElement | null)[]>([]);
   const progressRef = useRef(0);
 
-  const [metrics, setMetrics] = useState<{
-    length: number;
-    reps: number;
-    unitWidth: number;
-    crossLength: number;
-    crossReps: number;
-    slots: SlotMetric[];
-  }>({
+  const [metrics, setMetrics] = useState({
     length: 0,
     reps: 1,
-    unitWidth: 0,
     crossLength: 0,
     crossReps: 1,
-    slots: [],
   });
 
   const rawId = useId();
@@ -275,34 +250,11 @@ export default function TextLoop({
     : crossColor || "currentColor";
   const crossDim = !ribbon && !crossColor ? 0.45 : 1;
 
-  const { unit, slotRanges } = useMemo(() => {
+  const unit = useMemo(() => {
+    const base = uppercase ? String(text).toUpperCase() : String(text);
     const gap = separator ? `\u00A0${separator}\u00A0` : "\u00A0\u00A0\u00A0";
-    if (!items || items.length === 0) {
-      const base = uppercase ? String(text).toUpperCase() : String(text);
-      return {
-        unit: `${base}${gap}`,
-        slotRanges: [] as Array<{
-          start: number;
-          end: number;
-          itemIndex: number;
-        }>,
-      };
-    }
-
-    let built = "";
-    const ranges: Array<{ start: number; end: number; itemIndex: number }> = [];
-    items.forEach((item, idx) => {
-      const label = uppercase ? item.label.toUpperCase() : item.label;
-      built += label;
-      const start = built.length;
-      built += ICON_SLOT;
-      const end = built.length;
-      ranges.push({ start, end, itemIndex: idx });
-      built += gap;
-    });
-
-    return { unit: built, slotRanges: ranges };
-  }, [items, text, separator, uppercase]);
+    return `${base}${gap}`;
+  }, [text, separator, uppercase]);
 
   const textStyle = useMemo(
     () => ({
@@ -325,26 +277,12 @@ export default function TextLoop({
       let length = 0;
       let unitWidth = 0;
       let crossLength = 0;
-      const slots: SlotMetric[] = [];
       try {
         length = pathEl.getTotalLength();
         unitWidth = measureEl.getComputedTextLength();
         crossLength = crossPathRef.current
           ? crossPathRef.current.getTotalLength()
           : 0;
-
-        for (const range of slotRanges) {
-          const before =
-            range.start > 0 ? measureEl.getSubStringLength(0, range.start) : 0;
-          const slotLen = measureEl.getSubStringLength(
-            range.start,
-            range.end - range.start
-          );
-          slots.push({
-            unitOffset: before + slotLen / 2,
-            itemIndex: range.itemIndex,
-          });
-        }
       } catch {
         return;
       }
@@ -355,18 +293,14 @@ export default function TextLoop({
       const next = {
         length,
         reps: repsFor(length),
-        unitWidth,
         crossLength,
         crossReps: repsFor(crossLength),
-        slots,
       };
       setMetrics((prev) =>
         prev.length === next.length &&
         prev.reps === next.reps &&
-        prev.unitWidth === next.unitWidth &&
         prev.crossLength === next.crossLength &&
-        prev.crossReps === next.crossReps &&
-        prev.slots.length === next.slots.length
+        prev.crossReps === next.crossReps
           ? prev
           : next
       );
@@ -380,16 +314,15 @@ export default function TextLoop({
     return () => {
       cancelled = true;
     };
-  }, [d, crossD, unit, slotRanges, fontSize, fontWeight, letterSpacing]);
+  }, [d, crossD, unit, fontSize, fontWeight, letterSpacing]);
 
   useIsomorphicLayoutEffect(() => {
-    const { length, reps, unitWidth, crossLength, slots } = metrics;
+    const { length, crossLength } = metrics;
     const head = headRef.current;
     const tail = tailRef.current;
-    const pathEl = pathRef.current;
     const root = rootRef.current;
     const svg = svgRef.current;
-    if (!head || !tail || !pathEl || !root || !svg || !length) return undefined;
+    if (!head || !tail || !root || !svg || !length) return undefined;
 
     const crossHead = crossHeadRef.current;
     const crossTail = crossTailRef.current;
@@ -397,9 +330,6 @@ export default function TextLoop({
       cross && crossHead && crossTail && crossLength > 0
         ? [crossHead, crossTail]
         : null;
-
-    const fitScale =
-      reps > 0 && unitWidth > 0 ? length / (reps * unitWidth) : 1;
 
     let travel = progressRef.current * length;
     const apply = () => {
@@ -414,29 +344,6 @@ export default function TextLoop({
           "startOffset",
           String(crossOffset - crossLength)
         );
-      }
-
-      if (slots.length > 0 && items && items.length > 0) {
-        let idx = 0;
-        for (let r = 0; r < reps; r++) {
-          for (let s = 0; s < slots.length; s++) {
-            const imgEl = iconRefs.current[idx++];
-            if (!imgEl) continue;
-
-            const dist = wrap(
-              offset + (r * unitWidth + slots[s].unitOffset) * fitScale,
-              length
-            );
-            const pt = pathEl.getPointAtLength(dist);
-            const ptNext = pathEl.getPointAtLength(wrap(dist + 2, length));
-            const deg =
-              (Math.atan2(ptNext.y - pt.y, ptNext.x - pt.x) * 180) / Math.PI;
-            imgEl.setAttribute(
-              "transform",
-              `translate(${pt.x.toFixed(2)} ${pt.y.toFixed(2)}) rotate(${deg.toFixed(2)})`
-            );
-          }
-        }
       }
     };
     apply();
@@ -626,7 +533,6 @@ export default function TextLoop({
     };
   }, [
     metrics,
-    items,
     speed,
     direction,
     pauseOnHover,
@@ -657,21 +563,6 @@ export default function TextLoop({
   const mainPaint = paint(fill, 1);
   const crossPaint = paint(crossFill, crossDim);
 
-  const iconEntries = useMemo(() => {
-    if (!items || items.length === 0 || metrics.slots.length === 0) return [];
-    const list: Array<{ key: string; src?: string }> = [];
-    for (let r = 0; r < metrics.reps; r++) {
-      for (let s = 0; s < metrics.slots.length; s++) {
-        const item = items[metrics.slots[s].itemIndex];
-        list.push({
-          key: `${r}-${s}-${item?.label ?? ""}`,
-          src: item?.iconSrc,
-        });
-      }
-    }
-    return list;
-  }, [items, metrics.reps, metrics.slots]);
-
   return (
     <div
       ref={rootRef}
@@ -684,7 +575,7 @@ export default function TextLoop({
         viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={items ? items.map((i) => i.label).join(" ✦ ") : text}
+        aria-label={text}
       >
         <defs>
           {fade.length > 0 && (
@@ -859,25 +750,6 @@ export default function TextLoop({
                 {loopText}
               </textPath>
             </text>
-
-            {/* 3D Product Visuals synced in lockstep along the curve */}
-            {iconEntries.map((entry, idx) =>
-              entry.src ? (
-                <image
-                  key={entry.key}
-                  ref={(el) => {
-                    iconRefs.current[idx] = el;
-                  }}
-                  href={entry.src}
-                  x={-iconSize / 2}
-                  y={-iconSize / 2}
-                  width={iconSize}
-                  height={iconSize}
-                  preserveAspectRatio="xMidYMid meet"
-                  pointerEvents="none"
-                />
-              ) : null
-            )}
           </g>
         </g>
       </svg>
