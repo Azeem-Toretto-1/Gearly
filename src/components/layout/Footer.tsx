@@ -156,7 +156,7 @@ export function Footer() {
     setFeedback({
       type: "success",
       message:
-        "Email validated. Newsletter signups will go live once our backend is connected.",
+        "Email validated. Newsletter signups are preview-only in this frontend showcase.",
     });
     setEmail("");
   };
@@ -183,7 +183,7 @@ export function Footer() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/images/gearly-logo.png"
-                alt="GEARLY"
+                alt="GEARLY logo"
                 width={48}
                 height={36}
                 className="h-8 w-auto object-contain brightness-0 invert"

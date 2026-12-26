@@ -221,7 +221,7 @@ export function Navbar() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/images/gearly-logo.png"
-              alt="GEARLY"
+              alt="GEARLY logo"
               width={44}
               height={33}
               className="h-7 w-auto object-contain brightness-0 invert sm:h-8"
