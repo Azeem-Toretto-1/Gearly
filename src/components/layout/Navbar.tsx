@@ -6,6 +6,7 @@ import { useGSAP } from "@gsap/react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import gsap from "gsap";
 import { Menu, X } from "lucide-react";
+import { useSmoothScroll } from "@/components/animations/SmoothScrollProvider";
 import { NAV_ITEMS } from "@/config/navigation";
 import { cn } from "@/lib/utils";
 import { NavLink3D } from "./NavLink3D";
@@ -31,6 +32,7 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const prefersReducedMotion = useReducedMotion();
+  const { scrollTo } = useSmoothScroll();
 
   useEffect(() => {
     const sectionIds = ["home", ...NAV_ITEMS.map((item) => item.id)];
@@ -67,11 +69,10 @@ export function Navbar() {
     setActiveId(id);
     setMobileOpen(false);
     if (id === "home") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      scrollTo(0);
       return;
     }
-    const target = document.getElementById(id);
-    target?.scrollIntoView({ behavior: "smooth", block: "start" });
+    scrollTo(`#${id}`);
   };
 
   useGSAP(
