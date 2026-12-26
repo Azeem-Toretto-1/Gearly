@@ -38,30 +38,30 @@ export interface HeroPcCanvasProps {
 }
 
 /**
- * Studio-lit React Three Fiber stage for the flagship 3D Gaming PC.
+ * Studio-lit React Three Fiber stage for the Custom Gaming PC.
  */
 export function HeroPcCanvas({ isFloatingActive }: HeroPcCanvasProps) {
   return (
     <PcSceneErrorBoundary>
       <div
         className="relative h-full w-full touch-pan-y select-none"
-        aria-label="Interactive 3D Gaming PC showcase"
+        aria-label="Interactive 3D Custom Gaming PC"
       >
         <Canvas
           dpr={[1, 2]}
-          camera={{ position: [0.35, 0.25, 4.6], fov: 36 }}
+          camera={{ position: [0.25, 0.2, 4.45], fov: 36 }}
           gl={{
             antialias: true,
             alpha: true,
             powerPreference: "high-performance",
           }}
         >
-          <ambientLight intensity={0.45} />
+          <ambientLight intensity={0.48} />
 
           {/* Studio key light */}
           <directionalLight
             position={[4.5, 6, 5]}
-            intensity={2.4}
+            intensity={2.45}
             color="#f5f5f5"
           />
 
@@ -75,10 +75,10 @@ export function HeroPcCanvas({ isFloatingActive }: HeroPcCanvasProps) {
           />
 
           {/* Cool slate fill light */}
-          <pointLight position={[3, -2, -2.5]} intensity={1.1} color="#9297a3" />
+          <pointLight position={[3, -2, -2.5]} intensity={1.15} color="#9297a3" />
 
           <Suspense fallback={null}>
-            <Environment preset="city" environmentIntensity={0.68} />
+            <Environment preset="city" environmentIntensity={0.7} />
             <HeroPcModel isFloatingActive={isFloatingActive} />
             <ContactShadows
               position={[0, -1.35, 0]}

@@ -7,6 +7,7 @@ import { useReducedMotion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight } from "lucide-react";
+import LightRays from "@/components/ui/LightRays";
 import { SpecularButton } from "@/components/ui/SpecularButton";
 import { StarBorderButton } from "@/components/ui/StarBorderButton";
 
@@ -18,8 +19,8 @@ const HeroPcCanvas = dynamic(
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 /**
- * Two-column responsive GEARLY homepage Hero Section with GSAP ScrollReveal,
- * interactive StarBorder & Specular CTAs, and floating 3D Gaming PC showcase.
+ * Two-column responsive GEARLY homepage Hero Section with React Bits LightRays,
+ * GSAP ScrollReveal, StarBorder & Specular CTAs, and floating 3D Custom Gaming PC.
  */
 export function HeroSection() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -60,7 +61,7 @@ export function HeroSection() {
 
       tl.fromTo(
         leftEls,
-        { opacity: 0, y: 26 },
+        { opacity: 0, y: 24 },
         {
           opacity: 1,
           y: 0,
@@ -90,21 +91,34 @@ export function HeroSection() {
     <section
       ref={sectionRef}
       aria-label="GEARLY Hero"
-      className="relative flex min-h-[100svh] w-full items-center overflow-x-clip bg-[#08090D] pt-28 pb-12 sm:pt-32 sm:pb-16 lg:pt-24 lg:pb-12"
+      className="relative flex min-h-[100svh] w-full items-center overflow-x-clip bg-[#08090D] pt-28 pb-12 sm:pt-32 sm:pb-16 lg:pt-28 lg:pb-14"
     >
-      {/* Restrained studio ambient radial glow */}
+      {/* React Bits LightRays WebGL2 Background */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden"
+        className="pointer-events-none absolute inset-0 z-0"
       >
-        <div className="absolute top-1/2 right-[-12%] h-[460px] w-[460px] -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(198,255,61,0.08)_0%,rgba(198,255,61,0)_68%)] blur-2xl lg:right-[4%] lg:h-[640px] lg:w-[640px]" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_22%,rgba(25,28,36,0.45),transparent_52%)]" />
+        <LightRays
+          raysOrigin="top-center"
+          raysColor="#C6FF3D"
+          raysSpeed={0.85}
+          lightSpread={0.55}
+          rayLength={2.8}
+          glow={0.5}
+          haze={0.28}
+          opacity={0.42}
+          followMouse
+          mouseInfluence={0.1}
+          cursorShadow
+          clickPulse
+        />
       </div>
 
+      {/* Balanced Two-Column Content */}
       <div className="relative z-10 mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-12">
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-8">
-          {/* Left Column: Content & CTAs */}
-          <div className="flex flex-col items-start gap-6 lg:col-span-6">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-10">
+          {/* Left Column: Eyebrow, Heading, Description, CTAs */}
+          <div className="flex flex-col items-start gap-6 lg:col-span-6 lg:gap-7">
             <span
               data-hero-eyebrow
               className="inline-flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.2em] text-[#C6FF3D] opacity-0"
@@ -118,7 +132,7 @@ export function HeroSection() {
 
             <h1
               data-hero-heading
-              className="font-sans text-[clamp(2.65rem,6vw,5.25rem)] font-bold leading-[0.98] tracking-[-0.035em] text-[#F5F5F5] opacity-0"
+              className="font-sans text-[clamp(2.75rem,5.4vw,4.75rem)] font-bold leading-[0.98] tracking-[-0.035em] text-[#F5F5F5] opacity-0"
             >
               PLAY DIFFERENT.
               <br />
@@ -127,7 +141,7 @@ export function HeroSection() {
 
             <p
               data-hero-description
-              className="max-w-lg text-[clamp(1rem,1.25vw,1.1875rem)] leading-relaxed text-[#9297A3] opacity-0"
+              className="max-w-[46ch] text-[clamp(1rem,1.2vw,1.15rem)] leading-relaxed text-[#9297A3] opacity-0"
             >
               From powerful gaming setups to precision-crafted accessories, find
               the gear that makes every session yours.
@@ -148,10 +162,10 @@ export function HeroSection() {
             </div>
           </div>
 
-          {/* Right Column: Interactive 3D Gaming PC */}
+          {/* Right Column: Custom Gaming PC 3D Model Only */}
           <div
             data-hero-visual
-            className="relative h-[340px] w-full opacity-0 sm:h-[430px] md:h-[490px] lg:col-span-6 lg:h-[580px] xl:h-[640px]"
+            className="relative h-[360px] w-full opacity-0 sm:h-[440px] md:h-[500px] lg:col-span-6 lg:h-[560px] xl:h-[620px]"
           >
             <HeroPcCanvas isFloatingActive={isFloatingActive} />
           </div>

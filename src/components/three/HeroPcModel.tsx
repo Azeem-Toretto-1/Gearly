@@ -11,11 +11,11 @@ export interface HeroPcModelProps {
   isFloatingActive: boolean;
 }
 
-const BASE_ROTATION_Y = -0.45;
-const BASE_ROTATION_X = 0.08;
+const BASE_ROTATION_Y = -0.42;
+const BASE_ROTATION_X = 0.06;
 
 /**
- * Renders the supplied 3D Gaming PC with normalized responsive scale
+ * Renders the supplied Custom Gaming PC with normalized responsive scale
  * and an understated floating animation after ScrollReveal completes.
  */
 export function HeroPcModel({ isFloatingActive }: HeroPcModelProps) {
@@ -33,8 +33,8 @@ export function HeroPcModel({ isFloatingActive }: HeroPcModelProps) {
     const maxDim = Math.max(size.x, size.y, size.z) || 1;
     const isMobile = viewport.width < 4.2;
     const isTablet = viewport.width >= 4.2 && viewport.width < 6.4;
-    const responsiveFactor = isMobile ? 0.78 : isTablet ? 0.9 : 1;
-    return (2.65 / maxDim) * responsiveFactor;
+    const responsiveFactor = isMobile ? 0.8 : isTablet ? 0.92 : 1;
+    return (2.75 / maxDim) * responsiveFactor;
   }, [scene, viewport.width]);
 
   useFrame((_state, delta) => {
@@ -50,9 +50,9 @@ export function HeroPcModel({ isFloatingActive }: HeroPcModelProps) {
     const t = floatClockRef.current;
 
     // Subtle, slow vertical suspension and gentle left-right breathing
-    group.position.y = Math.sin(t * 0.95) * 0.045;
+    group.position.y = Math.sin(t * 0.9) * 0.045;
     group.rotation.y = BASE_ROTATION_Y + Math.sin(t * 0.45) * 0.075;
-    group.rotation.x = BASE_ROTATION_X + Math.cos(t * 0.6) * 0.015;
+    group.rotation.x = BASE_ROTATION_X + Math.cos(t * 0.55) * 0.015;
   });
 
   return (
