@@ -22,8 +22,7 @@ export interface BrandLoaderProps {
  * Sequence:
  * 1. GEARLY wordmark rises from bottom to center (foreground z-20).
  * 2. "Gear Up." (left) and "Game On." (right) meet beneath the wordmark.
- * 3. Gaming Keyboard starts an infinite seamless L->R marquee behind (z-10),
- *    followed sequentially by PS5 (R->L) and Xbox Controller (T->B).
+ * 3. PS5, Gaming Keyboard, and Xbox Controller pass sequentially L -> R behind (z-10).
  */
 export function BrandLoader({ onComplete }: BrandLoaderProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -32,8 +31,8 @@ export function BrandLoader({ onComplete }: BrandLoaderProps) {
   const taglineRightRef = useRef<HTMLSpanElement>(null);
 
   const animStateRef = useRef<LoaderAnimationState>({
-    keyboardActive: false,
     ps5Progress: 0,
+    keyboardProgress: 0,
     xboxProgress: 0,
   });
 
@@ -71,8 +70,8 @@ export function BrandLoader({ onComplete }: BrandLoaderProps) {
       }
 
       const state = animStateRef.current;
-      state.keyboardActive = false;
       state.ps5Progress = 0;
+      state.keyboardProgress = 0;
       state.xboxProgress = 0;
 
       const tl = gsap.timeline({
@@ -100,23 +99,25 @@ export function BrandLoader({ onComplete }: BrandLoaderProps) {
         "<"
       );
 
-      // Step 3a: Start infinite seamless Gaming Keyboard marquee (Left -> Right)
-      tl.call(() => {
-        state.keyboardActive = true;
-      }).to({}, { duration: 1.15 });
-
-      // Step 3b: PS5 crosses Right -> Left behind wordmark
+      // Step 3a: PS5 crosses Left -> Right behind wordmark
       tl.to(state, {
         ps5Progress: 1,
-        duration: 1.05,
-        ease: "power2.inOut",
+        duration: 1.6,
+        ease: "sine.inOut",
       });
 
-      // Step 3c: Xbox Controller crosses Top -> Bottom behind wordmark
+      // Step 3b: Gaming Keyboard crosses Left -> Right behind wordmark
+      tl.to(state, {
+        keyboardProgress: 1,
+        duration: 1.6,
+        ease: "sine.inOut",
+      });
+
+      // Step 3c: Xbox Controller crosses Left -> Right behind wordmark
       tl.to(state, {
         xboxProgress: 1,
-        duration: 1.05,
-        ease: "power2.inOut",
+        duration: 1.6,
+        ease: "sine.inOut",
       });
     },
     { scope: containerRef, dependencies: [modelsReady] }
