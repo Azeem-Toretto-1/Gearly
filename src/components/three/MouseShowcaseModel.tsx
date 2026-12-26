@@ -8,6 +8,7 @@ import * as THREE from "three";
 import {
   applySceneOpacity,
   collectMaterialRecords,
+  scheduleModelWarmUp,
   stepDragRotation,
   type DragRotationState,
   type MaterialOpacityRecord,
@@ -36,7 +37,7 @@ export function MouseShowcaseModel({
   dragRotationRef,
 }: MouseShowcaseModelProps) {
   const { scene } = useGLTF(MOUSE_MODEL_PATH);
-  const { viewport } = useThree();
+  const { viewport, gl } = useThree();
   const prefersReducedMotion = useReducedMotion();
 
   const groupRef = useRef<THREE.Group>(null);
@@ -46,7 +47,8 @@ export function MouseShowcaseModel({
 
   useEffect(() => {
     materialRecordsRef.current = collectMaterialRecords(scene);
-  }, [scene]);
+    return scheduleModelWarmUp(gl, scene);
+  }, [gl, scene]);
 
   const baseScale = useMemo(() => {
     const box = new THREE.Box3().setFromObject(scene);

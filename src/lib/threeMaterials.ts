@@ -107,3 +107,61 @@ export function applySceneOpacity(
     rec.material.depthWrite = fading ? false : rec.baseDepthWrite;
   }
 }
+
+/**
+ * Uploads textures and compiles shaders during browser idle time while the
+ * model is still hidden, preventing first-frame hitches during scroll transitions.
+ */
+export function scheduleModelWarmUp(
+  gl: THREE.WebGLRenderer,
+  scene: THREE.Object3D
+): () => void {
+  let cancelled = false;
+
+  const runWarmUp = () => {
+    if (cancelled) return;
+    const seenTextures = new Set<THREE.Texture>();
+
+    scene.traverse((obj) => {
+      if (!(obj instanceof THREE.Mesh) || !obj.material) return;
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      for (const mat of mats) {
+        const std = mat as THREE.MeshStandardMaterial;
+        const maps = [
+          std.map,
+          std.normalMap,
+          std.roughnessMap,
+          std.metalnessMap,
+          std.emissiveMap,
+          std.aoMap,
+        ];
+        for (const tex of maps) {
+          if (tex && !seenTextures.has(tex)) {
+            seenTextures.add(tex);
+            gl.initTexture(tex);
+          }
+        }
+      }
+    });
+  };
+
+  if (typeof window === "undefined") {
+    return () => {
+      cancelled = true;
+    };
+  }
+
+  if (typeof window.requestIdleCallback === "function") {
+    const id = window.requestIdleCallback(runWarmUp, { timeout: 1200 });
+    return () => {
+      cancelled = true;
+      window.cancelIdleCallback(id);
+    };
+  }
+
+  const timer = globalThis.setTimeout(runWarmUp, 120);
+  return () => {
+    cancelled = true;
+    globalThis.clearTimeout(timer);
+  };
+}

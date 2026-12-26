@@ -8,6 +8,7 @@ import * as THREE from "three";
 import {
   applySceneOpacity,
   collectMaterialRecords,
+  scheduleModelWarmUp,
   stepDragRotation,
   type DragRotationState,
   type MaterialOpacityRecord,
@@ -35,7 +36,7 @@ export function Ps5ShowcaseModel({
   dragRotationRef,
 }: Ps5ShowcaseModelProps) {
   const { scene } = useGLTF(PS5_MODEL_PATH);
-  const { viewport } = useThree();
+  const { viewport, gl } = useThree();
   const prefersReducedMotion = useReducedMotion();
 
   const groupRef = useRef<THREE.Group>(null);
@@ -45,7 +46,8 @@ export function Ps5ShowcaseModel({
 
   useEffect(() => {
     materialRecordsRef.current = collectMaterialRecords(scene);
-  }, [scene]);
+    return scheduleModelWarmUp(gl, scene);
+  }, [gl, scene]);
 
   const baseScale = useMemo(() => {
     const box = new THREE.Box3().setFromObject(scene);

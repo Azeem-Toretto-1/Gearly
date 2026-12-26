@@ -126,6 +126,16 @@ function lerpSlot(a: SlotMetrics, b: SlotMetrics, t: number): SlotMetrics {
   };
 }
 
+/** Outgoing model fades out smoothly between 25% and 72% of handoff */
+function handoffExit(t: number): number {
+  return clamp(1 - (t - 0.25) / 0.47, 0, 1);
+}
+
+/** Incoming model fades in smoothly between 28% and 75% of handoff */
+function handoffEnter(t: number): number {
+  return clamp((t - 0.28) / 0.47, 0, 1);
+}
+
 /**
  * Coordinates the persistent single-Canvas 3D transitions across
  * Hero -> Gaming PCs -> PlayStation 5 -> Gaming Keyboards -> Gaming Mice.
@@ -206,6 +216,12 @@ export function HomeShowcase() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     []
   );
+
+  // Once Hero reveals, preload PS5 ahead of the first transition
+  useEffect(() => {
+    if (!isFloatingActive) return;
+    preloadModel("ps5");
+  }, [isFloatingActive, preloadModel]);
 
   const pcDrag = useModelDrag();
   const ps5Drag = useModelDrag();
@@ -363,10 +379,7 @@ export function HomeShowcase() {
     const pcPs5Carrier = lerpSlot(pcSettled, ps5Center, pcToPs5);
     const pcPs5Turn = Math.sin(pcToPs5 * Math.PI) * 0.9;
 
-    const pcOpacity = Math.min(
-      1,
-      Math.max(0, 1 - Math.max(0, pcToPs5 - 0.15) / 0.65)
-    );
+    const pcOpacity = handoffExit(pcToPs5);
 
     stageRef.current.screenX = pcPs5Carrier.cx;
     stageRef.current.screenY = pcPs5Carrier.cy;
@@ -383,15 +396,7 @@ export function HomeShowcase() {
     const ps5KbCarrier = lerpSlot(ps5Settled, kbCenter, ps5ToKeyboard);
     const ps5KbTurn = Math.sin(ps5ToKeyboard * Math.PI) * 0.9;
 
-    const ps5EnterOpacity = Math.min(
-      1,
-      Math.max(0, (pcToPs5 - 0.25) / 0.65)
-    );
-    const ps5ExitOpacity = Math.min(
-      1,
-      Math.max(0, 1 - Math.max(0, ps5ToKeyboard - 0.15) / 0.65)
-    );
-    const ps5Opacity = ps5EnterOpacity * ps5ExitOpacity;
+    const ps5Opacity = handoffEnter(pcToPs5) * handoffExit(ps5ToKeyboard);
 
     ps5StageRef.current.screenX = ps5KbCarrier.cx;
     ps5StageRef.current.screenY = ps5KbCarrier.cy;
@@ -409,15 +414,8 @@ export function HomeShowcase() {
     const kbMouseCarrier = lerpSlot(kbSettled, mouseCenter, keyboardToMouse);
     const kbMouseTurn = Math.sin(keyboardToMouse * Math.PI) * 0.9;
 
-    const kbEnterOpacity = Math.min(
-      1,
-      Math.max(0, (ps5ToKeyboard - 0.25) / 0.65)
-    );
-    const kbExitOpacity = Math.min(
-      1,
-      Math.max(0, 1 - Math.max(0, keyboardToMouse - 0.15) / 0.65)
-    );
-    const keyboardOpacity = kbEnterOpacity * kbExitOpacity;
+    const keyboardOpacity =
+      handoffEnter(ps5ToKeyboard) * handoffExit(keyboardToMouse);
 
     keyboardStageRef.current.screenX = kbMouseCarrier.cx;
     keyboardStageRef.current.screenY = kbMouseCarrier.cy;
@@ -438,15 +436,8 @@ export function HomeShowcase() {
     const mouseXboxCarrier = lerpSlot(mouseSettled, xboxCenter, mouseToXbox);
     const mouseXboxTurn = Math.sin(mouseToXbox * Math.PI) * 0.9;
 
-    const mouseEnterOpacity = Math.min(
-      1,
-      Math.max(0, (keyboardToMouse - 0.25) / 0.65)
-    );
-    const mouseExitOpacity = Math.min(
-      1,
-      Math.max(0, 1 - Math.max(0, mouseToXbox - 0.15) / 0.65)
-    );
-    const mouseOpacity = mouseEnterOpacity * mouseExitOpacity;
+    const mouseOpacity =
+      handoffEnter(keyboardToMouse) * handoffExit(mouseToXbox);
 
     mouseStageRef.current.screenX = mouseXboxCarrier.cx;
     mouseStageRef.current.screenY = mouseXboxCarrier.cy;
@@ -471,15 +462,8 @@ export function HomeShowcase() {
     );
     const xboxCtrlTurn = Math.sin(xboxToController * Math.PI) * 0.9;
 
-    const xboxEnterOpacity = Math.min(
-      1,
-      Math.max(0, (mouseToXbox - 0.25) / 0.65)
-    );
-    const xboxExitOpacity = Math.min(
-      1,
-      Math.max(0, 1 - Math.max(0, xboxToController - 0.15) / 0.65)
-    );
-    const xboxOpacity = xboxEnterOpacity * xboxExitOpacity;
+    const xboxOpacity =
+      handoffEnter(mouseToXbox) * handoffExit(xboxToController);
 
     xboxStageRef.current.screenX = xboxCtrlCarrier.cx;
     xboxStageRef.current.screenY = xboxCtrlCarrier.cy;
@@ -501,10 +485,7 @@ export function HomeShowcase() {
       ctrlRight,
       controllerSplit
     );
-    const controllerOpacity = Math.min(
-      1,
-      Math.max(0, (xboxToController - 0.25) / 0.65)
-    );
+    const controllerOpacity = handoffEnter(xboxToController);
 
     controllerStageRef.current.screenX = finalCtrlSlot.cx;
     controllerStageRef.current.screenY = finalCtrlSlot.cy;
@@ -652,33 +633,34 @@ export function HomeShowcase() {
     controllerDrag.dragRef,
   ]);
 
-  // Cache slot geometry on mount/resize; sync coordinates via rAF on scroll (zero layout thrashing)
+  const syncRafRef = useRef(0);
+
+  const scheduleSync = useCallback(() => {
+    if (syncRafRef.current) return;
+    syncRafRef.current = window.requestAnimationFrame(() => {
+      syncRafRef.current = 0;
+      syncStageFromDom();
+    });
+  }, [syncStageFromDom]);
+
+  // Cache slot geometry on mount/resize; sync coordinates via single coalesced rAF on scroll
   useEffect(() => {
     measureAllSlots();
     syncStageFromDom();
 
-    let rafId = 0;
-    const onScroll = () => {
-      if (rafId) return;
-      rafId = window.requestAnimationFrame(() => {
-        rafId = 0;
-        syncStageFromDom();
-      });
-    };
-
     const onResize = () => {
       measureAllSlots();
-      syncStageFromDom();
+      scheduleSync();
     };
 
-    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("scroll", scheduleSync, { passive: true });
     window.addEventListener("resize", onResize, { passive: true });
     return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
-      window.removeEventListener("scroll", onScroll);
+      if (syncRafRef.current) window.cancelAnimationFrame(syncRafRef.current);
+      window.removeEventListener("scroll", scheduleSync);
       window.removeEventListener("resize", onResize);
     };
-  }, [measureAllSlots, syncStageFromDom]);
+  }, [measureAllSlots, scheduleSync, syncStageFromDom]);
 
   useGSAP(
     () => {
@@ -848,8 +830,11 @@ export function HomeShowcase() {
           start: "top 95%",
           end: "top top",
           scrub: 0.45,
-          onEnter: () => preloadModel("ps5"),
-          onUpdate: syncStageFromDom,
+          onEnter: () => {
+            unlockModel("ps5");
+            preloadModel("keyboard");
+          },
+          onUpdate: scheduleSync,
         },
       });
 
@@ -861,7 +846,7 @@ export function HomeShowcase() {
           end: "62% bottom",
           scrub: 0.55,
           onEnter: () => unlockModel("ps5"),
-          onUpdate: syncStageFromDom,
+          onUpdate: scheduleSync,
         },
       });
 
@@ -893,9 +878,10 @@ export function HomeShowcase() {
           scrub: 0.45,
           onEnter: () => {
             unlockModel("ps5");
-            preloadModel("keyboard");
+            unlockModel("keyboard");
+            preloadModel("mouse");
           },
-          onUpdate: syncStageFromDom,
+          onUpdate: scheduleSync,
         },
       });
 
@@ -907,7 +893,7 @@ export function HomeShowcase() {
           end: "62% bottom",
           scrub: 0.55,
           onEnter: () => unlockModel("keyboard"),
-          onUpdate: syncStageFromDom,
+          onUpdate: scheduleSync,
         },
       });
 
@@ -939,9 +925,10 @@ export function HomeShowcase() {
           scrub: 0.45,
           onEnter: () => {
             unlockModel("keyboard");
-            preloadModel("mouse");
+            unlockModel("mouse");
+            preloadModel("xbox");
           },
-          onUpdate: syncStageFromDom,
+          onUpdate: scheduleSync,
         },
       });
 
@@ -953,7 +940,7 @@ export function HomeShowcase() {
           end: "62% bottom",
           scrub: 0.55,
           onEnter: () => unlockModel("mouse"),
-          onUpdate: syncStageFromDom,
+          onUpdate: scheduleSync,
         },
       });
 
@@ -985,9 +972,10 @@ export function HomeShowcase() {
           scrub: 0.45,
           onEnter: () => {
             unlockModel("mouse");
-            preloadModel("xbox");
+            unlockModel("xbox");
+            preloadModel("controller");
           },
-          onUpdate: syncStageFromDom,
+          onUpdate: scheduleSync,
         },
       });
 
@@ -999,7 +987,7 @@ export function HomeShowcase() {
           end: "62% bottom",
           scrub: 0.55,
           onEnter: () => unlockModel("xbox"),
-          onUpdate: syncStageFromDom,
+          onUpdate: scheduleSync,
         },
       });
 
@@ -1031,9 +1019,9 @@ export function HomeShowcase() {
           scrub: 0.45,
           onEnter: () => {
             unlockModel("xbox");
-            preloadModel("controller");
+            unlockModel("controller");
           },
-          onUpdate: syncStageFromDom,
+          onUpdate: scheduleSync,
         },
       });
 
@@ -1045,7 +1033,7 @@ export function HomeShowcase() {
           end: "62% bottom",
           scrub: 0.55,
           onEnter: () => unlockModel("controller"),
-          onUpdate: syncStageFromDom,
+          onUpdate: scheduleSync,
         },
       });
 
@@ -1076,7 +1064,7 @@ export function HomeShowcase() {
           end: "top top",
           scrub: 0.45,
           onEnter: () => unlockModel("controller"),
-          onUpdate: syncStageFromDom,
+          onUpdate: scheduleSync,
         },
       });
 
@@ -1098,7 +1086,7 @@ export function HomeShowcase() {
           start: "top top",
           end: "62% bottom",
           scrub: 0.55,
-          onUpdate: syncStageFromDom,
+          onUpdate: scheduleSync,
         },
       });
 
@@ -1124,6 +1112,7 @@ export function HomeShowcase() {
       dependencies: [
         prefersReducedMotion,
         syncStageFromDom,
+        scheduleSync,
         preloadModel,
         unlockModel,
       ],
