@@ -10,6 +10,7 @@ import type { PcStageState } from "@/components/three/HeroPcModel";
 import { GearMarqueeSection } from "./GearMarqueeSection";
 import { HeroSection } from "./HeroSection";
 import { KeyboardSection } from "./KeyboardSection";
+import { MouseSection } from "./MouseSection";
 import { PcSection } from "./PcSection";
 import { Ps5Section } from "./Ps5Section";
 
@@ -52,7 +53,7 @@ function lerpSlot(a: SlotMetrics, b: SlotMetrics, t: number): SlotMetrics {
 
 /**
  * Coordinates the persistent single-Canvas 3D transitions across
- * Hero -> Gaming PCs -> PlayStation 5 -> Gaming Keyboards.
+ * Hero -> Gaming PCs -> PlayStation 5 -> Gaming Keyboards -> Gaming Mice.
  */
 export function HomeShowcase() {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -73,6 +74,11 @@ export function HomeShowcase() {
   const keyboardLeftSlotRef = useRef<HTMLDivElement>(null);
   const keyboardContentRef = useRef<HTMLDivElement>(null);
 
+  const mouseSectionRef = useRef<HTMLElement>(null);
+  const mouseCenterSlotRef = useRef<HTMLDivElement>(null);
+  const mouseRightSlotRef = useRef<HTMLDivElement>(null);
+  const mouseContentRef = useRef<HTMLDivElement>(null);
+
   const [isFloatingActive, setIsFloatingActive] = useState(false);
   const prefersReducedMotion = useReducedMotion();
 
@@ -83,6 +89,8 @@ export function HomeShowcase() {
     ps5Split: 0,
     ps5ToKeyboard: 0,
     keyboardSplit: 0,
+    keyboardToMouse: 0,
+    mouseSplit: 0,
   });
 
   const stageRef = useRef<PcStageState>({
@@ -112,6 +120,15 @@ export function HomeShowcase() {
     visible: false,
   });
 
+  const mouseStageRef = useRef<PcStageState>({
+    screenX: 0.5,
+    screenY: 0.5,
+    heightFraction: 0.52,
+    scrollYaw: 0,
+    opacity: 0,
+    visible: false,
+  });
+
   const syncStageFromDom = useCallback(() => {
     const hero = measureSlot(heroSlotRef.current);
     const pcCenter = measureSlot(pcCenterSlotRef.current);
@@ -120,6 +137,8 @@ export function HomeShowcase() {
     const ps5Right = measureSlot(ps5RightSlotRef.current);
     const kbCenter = measureSlot(keyboardCenterSlotRef.current);
     const kbLeft = measureSlot(keyboardLeftSlotRef.current);
+    const mouseCenter = measureSlot(mouseCenterSlotRef.current);
+    const mouseRight = measureSlot(mouseRightSlotRef.current);
 
     const {
       heroToPc,
@@ -128,6 +147,8 @@ export function HomeShowcase() {
       ps5Split,
       ps5ToKeyboard,
       keyboardSplit,
+      keyboardToMouse,
+      mouseSplit,
     } = progressRef.current;
 
     // 1. Hero -> PC Center -> PC Left
@@ -179,23 +200,52 @@ export function HomeShowcase() {
       ps5KbCarrier.cy > -0.6 &&
       ps5KbCarrier.cy < 1.6;
 
-    // 4. Keyboard inherits PS5 carrier at center, then glides to Keyboard Left
-    const finalKbSlot = lerpSlot(ps5KbCarrier, kbLeft, keyboardSplit);
-    const keyboardOpacity = Math.min(
+    // 4. Keyboard Center -> Keyboard Left -> Shared Keyboard -> Mouse handoff carrier
+    const kbSettled = lerpSlot(ps5KbCarrier, kbLeft, keyboardSplit);
+    const kbMouseCarrier = lerpSlot(kbSettled, mouseCenter, keyboardToMouse);
+    const kbMouseTurn = Math.sin(keyboardToMouse * Math.PI) * 0.9;
+
+    const kbEnterOpacity = Math.min(
       1,
       Math.max(0, (ps5ToKeyboard - 0.25) / 0.65)
     );
+    const kbExitOpacity = Math.min(
+      1,
+      Math.max(0, 1 - Math.max(0, keyboardToMouse - 0.15) / 0.65)
+    );
+    const keyboardOpacity = kbEnterOpacity * kbExitOpacity;
 
-    keyboardStageRef.current.screenX = finalKbSlot.cx;
-    keyboardStageRef.current.screenY = finalKbSlot.cy;
-    keyboardStageRef.current.heightFraction = finalKbSlot.hf;
+    keyboardStageRef.current.screenX = kbMouseCarrier.cx;
+    keyboardStageRef.current.screenY = kbMouseCarrier.cy;
+    keyboardStageRef.current.heightFraction = kbMouseCarrier.hf;
     keyboardStageRef.current.scrollYaw =
-      -0.55 * (1 - ps5ToKeyboard) + ps5KbTurn - keyboardSplit * 0.12;
+      -0.55 * (1 - ps5ToKeyboard) +
+      ps5KbTurn -
+      keyboardSplit * 0.12 +
+      kbMouseTurn;
     keyboardStageRef.current.opacity = keyboardOpacity;
     keyboardStageRef.current.visible =
       keyboardOpacity > 0.01 &&
-      finalKbSlot.cy > -0.6 &&
-      finalKbSlot.cy < 1.6;
+      kbMouseCarrier.cy > -0.6 &&
+      kbMouseCarrier.cy < 1.6;
+
+    // 5. Mouse inherits Keyboard carrier at center, then glides to Mouse Right
+    const finalMouseSlot = lerpSlot(kbMouseCarrier, mouseRight, mouseSplit);
+    const mouseOpacity = Math.min(
+      1,
+      Math.max(0, (keyboardToMouse - 0.25) / 0.65)
+    );
+
+    mouseStageRef.current.screenX = finalMouseSlot.cx;
+    mouseStageRef.current.screenY = finalMouseSlot.cy;
+    mouseStageRef.current.heightFraction = finalMouseSlot.hf;
+    mouseStageRef.current.scrollYaw =
+      -0.6 * (1 - keyboardToMouse) + kbMouseTurn + mouseSplit * 0.15;
+    mouseStageRef.current.opacity = mouseOpacity;
+    mouseStageRef.current.visible =
+      mouseOpacity > 0.01 &&
+      finalMouseSlot.cy > -0.6 &&
+      finalMouseSlot.cy < 1.6;
   }, []);
 
   // Sync slot coordinates on mount, scroll, and resize for zero-gap tracking
@@ -217,25 +267,34 @@ export function HomeShowcase() {
       const ps5Content = ps5ContentRef.current;
       const kbSection = keyboardSectionRef.current;
       const kbContent = keyboardContentRef.current;
+      const mouseSection = mouseSectionRef.current;
+      const mouseContent = mouseContentRef.current;
       if (
         !pcSection ||
         !pcContent ||
         !ps5Section ||
         !ps5Content ||
         !kbSection ||
-        !kbContent
+        !kbContent ||
+        !mouseSection ||
+        !mouseContent
       ) {
         return;
       }
 
       if (prefersReducedMotion) {
-        gsap.set([pcContent, ps5Content, kbContent], { opacity: 1, y: 0 });
+        gsap.set([pcContent, ps5Content, kbContent, mouseContent], {
+          opacity: 1,
+          y: 0,
+        });
         progressRef.current.heroToPc = 0;
         progressRef.current.pcSplit = 0;
         progressRef.current.pcToPs5 = 0;
         progressRef.current.ps5Split = 0;
         progressRef.current.ps5ToKeyboard = 0;
         progressRef.current.keyboardSplit = 0;
+        progressRef.current.keyboardToMouse = 0;
+        progressRef.current.mouseSplit = 0;
         syncStageFromDom();
 
         ScrollTrigger.create({
@@ -282,6 +341,22 @@ export function HomeShowcase() {
           onLeaveBack: () => {
             progressRef.current.ps5ToKeyboard = 0;
             progressRef.current.keyboardSplit = 0;
+            syncStageFromDom();
+          },
+        });
+
+        ScrollTrigger.create({
+          trigger: mouseSection,
+          start: "top 80%",
+          end: "bottom bottom",
+          onUpdate: (self) => {
+            progressRef.current.keyboardToMouse = self.progress > 0.05 ? 1 : 0;
+            progressRef.current.mouseSplit = self.progress > 0.2 ? 1 : 0;
+            syncStageFromDom();
+          },
+          onLeaveBack: () => {
+            progressRef.current.keyboardToMouse = 0;
+            progressRef.current.mouseSplit = 0;
             syncStageFromDom();
           },
         });
@@ -410,18 +485,60 @@ export function HomeShowcase() {
           { opacity: 1, y: 0, ease: "power2.out", duration: 0.75 },
           0.25
         );
+
+      // Phase 7: Keyboard travels down with scroll and transforms into Mouse at Mouse Section center
+      gsap.to(progressRef.current, {
+        keyboardToMouse: 1,
+        ease: "none",
+        scrollTrigger: {
+          trigger: mouseSection,
+          start: "top 95%",
+          end: "top top",
+          scrub: 0.45,
+          onUpdate: syncStageFromDom,
+        },
+      });
+
+      // Phase 8: Mouse glides from center -> right while revealing Mouse content on left
+      const mouseSplitTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: mouseSection,
+          start: "top top",
+          end: "62% bottom",
+          scrub: 0.55,
+          onUpdate: syncStageFromDom,
+        },
+      });
+
+      mouseSplitTl
+        .to(
+          progressRef.current,
+          {
+            mouseSplit: 1,
+            ease: "power2.inOut",
+            duration: 1,
+          },
+          0
+        )
+        .fromTo(
+          mouseContent,
+          { opacity: 0, y: 32 },
+          { opacity: 1, y: 0, ease: "power2.out", duration: 0.75 },
+          0.25
+        );
     },
     { scope: rootRef, dependencies: [prefersReducedMotion, syncStageFromDom] }
   );
 
   return (
     <div ref={rootRef} className="relative w-full bg-[#08090D]">
-      {/* Single persistent 3D Canvas across Hero -> PC -> PS5 -> Keyboard */}
+      {/* Single persistent 3D Canvas across Hero -> PC -> PS5 -> Keyboard -> Mouse */}
       <SharedPcStage
         isFloatingActive={isFloatingActive}
         stageRef={stageRef}
         ps5StageRef={ps5StageRef}
         keyboardStageRef={keyboardStageRef}
+        mouseStageRef={mouseStageRef}
       />
 
       <HeroSection
@@ -450,6 +567,13 @@ export function HomeShowcase() {
         centerSlotRef={keyboardCenterSlotRef}
         targetSlotRef={keyboardLeftSlotRef}
         contentRef={keyboardContentRef}
+      />
+
+      <MouseSection
+        sectionRef={mouseSectionRef}
+        centerSlotRef={mouseCenterSlotRef}
+        targetSlotRef={mouseRightSlotRef}
+        contentRef={mouseContentRef}
       />
     </div>
   );

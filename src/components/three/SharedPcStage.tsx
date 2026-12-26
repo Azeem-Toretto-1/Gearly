@@ -5,6 +5,7 @@ import { Environment } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
 import { HeroPcModel, type PcStageState } from "./HeroPcModel";
 import { KeyboardShowcaseModel } from "./KeyboardShowcaseModel";
+import { MouseShowcaseModel } from "./MouseShowcaseModel";
 import { Ps5ShowcaseModel } from "./Ps5ShowcaseModel";
 
 interface ErrorBoundaryState {
@@ -32,17 +33,19 @@ export interface SharedPcStageProps {
   stageRef: MutableRefObject<PcStageState>;
   ps5StageRef?: MutableRefObject<PcStageState>;
   keyboardStageRef?: MutableRefObject<PcStageState>;
+  mouseStageRef?: MutableRefObject<PcStageState>;
 }
 
 /**
  * Single persistent fixed React Three Fiber stage that carries the 3D hardware
- * seamlessly across Hero -> Gaming PC -> PlayStation 5 -> Gaming Keyboard.
+ * seamlessly across Hero -> Gaming PC -> PlayStation 5 -> Gaming Keyboard -> Gaming Mouse.
  */
 export function SharedPcStage({
   isFloatingActive,
   stageRef,
   ps5StageRef,
   keyboardStageRef,
+  mouseStageRef,
 }: SharedPcStageProps) {
   return (
     <SharedStageErrorBoundary>
@@ -102,6 +105,12 @@ export function SharedPcStage({
               <KeyboardShowcaseModel
                 isFloatingActive={isFloatingActive}
                 stageRef={keyboardStageRef}
+              />
+            )}
+            {mouseStageRef && (
+              <MouseShowcaseModel
+                isFloatingActive={isFloatingActive}
+                stageRef={mouseStageRef}
               />
             )}
           </Suspense>
