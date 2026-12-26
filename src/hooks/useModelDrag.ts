@@ -11,6 +11,10 @@ import {
   type DragRotationState,
 } from "@/lib/threeMaterials";
 
+export type ModelDragHandlers = HTMLAttributes<HTMLDivElement> & {
+  "data-cursor"?: string;
+};
+
 /**
  * Provides an independent damped drag-rotation ref and pointer handlers
  * for an interactive 3D product slot.
@@ -23,8 +27,9 @@ export function useModelDrag() {
     lastY: number;
   }>({ id: null, lastX: 0, lastY: 0 });
 
-  const handlers = useMemo<HTMLAttributes<HTMLDivElement>>(
+  const handlers = useMemo<ModelDragHandlers>(
     () => ({
+      "data-cursor": "drag",
       onPointerDown: (e: ReactPointerEvent<HTMLDivElement>) => {
         if (e.pointerType === "mouse" && e.button !== 0) return;
         pointerRef.current = {

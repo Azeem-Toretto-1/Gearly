@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { IntroSequenceProvider } from "@/components/animations/IntroSequenceProvider";
 import { SmoothScrollProvider } from "@/components/animations/SmoothScrollProvider";
 import { Navbar } from "@/components/layout/Navbar";
+import { CustomCursor } from "@/components/ui/CustomCursor";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} dark h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-[#08090D] text-foreground">
+        <CustomCursor />
         <SmoothScrollProvider>
           <IntroSequenceProvider>
             <Navbar />
