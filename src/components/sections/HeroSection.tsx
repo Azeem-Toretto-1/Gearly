@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type RefObject } from "react";
 import dynamic from "next/dynamic";
 import { useGSAP } from "@gsap/react";
 import { useReducedMotion } from "framer-motion";
@@ -18,11 +18,20 @@ const HeroPcCanvas = dynamic(
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
+export interface HeroSectionProps {
+  /** Optional external slot ref when driven by SharedPcStage */
+  visualSlotRef?: RefObject<HTMLDivElement | null>;
+  onRevealComplete?: () => void;
+}
+
 /**
  * Two-column responsive GEARLY homepage Hero Section with React Bits LightRays,
  * GSAP ScrollReveal, StarBorder & Specular CTAs, and floating 3D Custom Gaming PC.
  */
-export function HeroSection() {
+export function HeroSection({
+  visualSlotRef,
+  onRevealComplete,
+}: HeroSectionProps = {}) {
   const sectionRef = useRef<HTMLElement>(null);
   const [isFloatingActive, setIsFloatingActive] = useState(false);
   const prefersReducedMotion = useReducedMotion();
@@ -45,6 +54,7 @@ export function HeroSection() {
           y: 0,
           scale: 1,
         });
+        onRevealComplete?.();
         return;
       }
 
@@ -56,6 +66,7 @@ export function HeroSection() {
         },
         onComplete: () => {
           setIsFloatingActive(true);
+          onRevealComplete?.();
         },
       });
 
@@ -115,7 +126,7 @@ export function HeroSection() {
       </div>
 
       {/* Balanced Two-Column Content */}
-      <div className="relative z-10 mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-12">
+      <div className="relative z-30 mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-12">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-10">
           {/* Left Column: Eyebrow, Heading, Description, CTAs */}
           <div className="flex flex-col items-start gap-6 lg:col-span-6 lg:gap-7">
@@ -164,10 +175,13 @@ export function HeroSection() {
 
           {/* Right Column: Custom Gaming PC 3D Model Only */}
           <div
+            ref={visualSlotRef}
             data-hero-visual
             className="relative h-[360px] w-full opacity-0 sm:h-[440px] md:h-[500px] lg:col-span-6 lg:h-[560px] xl:h-[620px]"
           >
-            <HeroPcCanvas isFloatingActive={isFloatingActive} />
+            {!visualSlotRef && (
+              <HeroPcCanvas isFloatingActive={isFloatingActive} />
+            )}
           </div>
         </div>
       </div>

@@ -1,14 +1,35 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, type MutableRefObject } from "react";
 import { Center, useGLTF } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useReducedMotion } from "framer-motion";
 import * as THREE from "three";
 import { HERO_PC_MODEL } from "@/config/hero";
+import {
+  applySceneOpacity,
+  collectMaterialRecords,
+  type MaterialOpacityRecord,
+} from "@/lib/threeMaterials";
+
+export interface PcStageState {
+  /** Normalized screen center X in [0..1] */
+  screenX: number;
+  /** Normalized screen center Y in [0..1] */
+  screenY: number;
+  /** Target slot height in viewport height fraction */
+  heightFraction: number;
+  /** Extra yaw rotation in radians driven by scroll */
+  scrollYaw: number;
+  /** Crossfade opacity in [0..1] */
+  opacity?: number;
+  /** Visibility flag */
+  visible: boolean;
+}
 
 export interface HeroPcModelProps {
   isFloatingActive: boolean;
+  stageRef?: MutableRefObject<PcStageState>;
 }
 
 const BASE_ROTATION_Y = -0.42;
@@ -16,37 +37,22 @@ const BASE_ROTATION_X = 0.06;
 
 /**
  * Renders the supplied Gaming PC with runtime-fixed tempered glass materials,
- * stable normalized responsive scale, and subtle post-reveal floating motion.
+ * stable normalized responsive scale, optional shared stage positioning/opacity,
+ * and subtle post-reveal floating motion.
  */
-export function HeroPcModel({ isFloatingActive }: HeroPcModelProps) {
+export function HeroPcModel({ isFloatingActive, stageRef }: HeroPcModelProps) {
   const { scene } = useGLTF(HERO_PC_MODEL.path);
   const { viewport } = useThree();
   const prefersReducedMotion = useReducedMotion();
 
   const groupRef = useRef<THREE.Group>(null);
   const floatClockRef = useRef(0);
+  const lastOpacityRef = useRef(1);
+  const materialRecordsRef = useRef<MaterialOpacityRecord[]>([]);
 
-  // Fix opaque/chrome-exported glass materials so internal PC components are visible
-  useMemo(() => {
-    scene.traverse((obj) => {
-      if (!(obj instanceof THREE.Mesh) || !obj.material) return;
-      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-
-      mats.forEach((mat) => {
-        if (
-          mat instanceof THREE.MeshStandardMaterial &&
-          mat.name.toLowerCase().includes("translucent_glass")
-        ) {
-          mat.transparent = true;
-          mat.opacity = 0.18;
-          mat.metalness = 0.08;
-          mat.roughness = 0.06;
-          mat.depthWrite = false;
-          mat.color.set("#11161f");
-          mat.envMapIntensity = 0.75;
-          mat.needsUpdate = true;
-        }
-      });
+  useEffect(() => {
+    materialRecordsRef.current = collectMaterialRecords(scene, {
+      fixTranslucentGlass: true,
     });
   }, [scene]);
 
@@ -56,29 +62,62 @@ export function HeroPcModel({ isFloatingActive }: HeroPcModelProps) {
     const size = new THREE.Vector3();
     box.getSize(size);
     const maxDim = Math.max(size.x, size.y, size.z) || 1;
-    return 2.75 / maxDim;
+    return 1 / maxDim;
   }, [scene]);
-
-  const responsiveFactor =
-    viewport.width < 4.2 ? 0.8 : viewport.width < 6.4 ? 0.92 : 1;
-  const normalizedScale = baseScale * responsiveFactor;
 
   useFrame((_state, delta) => {
     const group = groupRef.current;
     if (!group) return;
 
-    group.scale.setScalar(normalizedScale);
-
-    if (prefersReducedMotion || !isFloatingActive) return;
-
     const safeDelta = Math.min(delta, 0.05);
-    floatClockRef.current += safeDelta;
-    const t = floatClockRef.current;
+    let floatY = 0;
+    let floatRotY = 0;
+    let floatRotX = 0;
 
-    // Subtle, slow vertical suspension and gentle left-right breathing
-    group.position.y = Math.sin(t * 0.9) * 0.045;
-    group.rotation.y = BASE_ROTATION_Y + Math.sin(t * 0.45) * 0.075;
-    group.rotation.x = BASE_ROTATION_X + Math.cos(t * 0.55) * 0.015;
+    if (!prefersReducedMotion && isFloatingActive) {
+      floatClockRef.current += safeDelta;
+      const t = floatClockRef.current;
+      floatY = Math.sin(t * 0.9) * 0.04;
+      floatRotY = Math.sin(t * 0.45) * 0.07;
+      floatRotX = Math.cos(t * 0.55) * 0.015;
+    }
+
+    if (stageRef) {
+      const stage = stageRef.current;
+      const opacity = stage.opacity ?? 1;
+      const isVisible = stage.visible && opacity > 0.01;
+      group.visible = isVisible;
+      if (!isVisible) return;
+
+      if (Math.abs(opacity - lastOpacityRef.current) > 0.005) {
+        lastOpacityRef.current = opacity;
+        applySceneOpacity(materialRecordsRef.current, opacity);
+      }
+
+      const worldX = (stage.screenX - 0.5) * viewport.width;
+      const worldY = (0.5 - stage.screenY) * viewport.height;
+      const targetWorldSpan = Math.min(
+        stage.heightFraction * viewport.height * 0.88,
+        viewport.width * 0.76
+      );
+
+      group.scale.setScalar(baseScale * targetWorldSpan);
+      group.position.set(worldX, worldY + floatY, 0);
+      group.rotation.set(
+        BASE_ROTATION_X + floatRotX,
+        BASE_ROTATION_Y + stage.scrollYaw + floatRotY,
+        0
+      );
+      return;
+    }
+
+    // Standalone fallback mode
+    const responsiveFactor =
+      viewport.width < 4.2 ? 0.8 : viewport.width < 6.4 ? 0.92 : 1;
+    group.scale.setScalar(baseScale * 2.75 * responsiveFactor);
+    group.position.y = floatY;
+    group.rotation.y = BASE_ROTATION_Y + floatRotY;
+    group.rotation.x = BASE_ROTATION_X + floatRotX;
   });
 
   return (
