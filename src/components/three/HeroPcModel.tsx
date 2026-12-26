@@ -136,5 +136,3 @@ export function HeroPcModel({
     </group>
   );
 }
-
-useGLTF.preload(HERO_PC_MODEL.path);

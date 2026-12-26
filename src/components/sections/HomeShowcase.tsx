@@ -8,11 +8,13 @@ import { useReducedMotion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { PcStageState } from "@/components/three/HeroPcModel";
+import { useIntroSequence } from "@/components/animations/IntroSequenceProvider";
 import { KEYBOARD_MODEL_PATH } from "@/components/three/KeyboardShowcaseModel";
 import { MOUSE_MODEL_PATH } from "@/components/three/MouseShowcaseModel";
 import { PS5_MODEL_PATH } from "@/components/three/Ps5ShowcaseModel";
 import { XBOX_CONTROLLER_MODEL_PATH } from "@/components/three/XboxControllerShowcaseModel";
 import { XBOX_MODEL_PATH } from "@/components/three/XboxShowcaseModel";
+import { HERO_PC_MODEL } from "@/config/hero";
 import { useModelDrag } from "@/hooks/useModelDrag";
 import { GearMarqueeSection } from "./GearMarqueeSection";
 import { HeroSection } from "./HeroSection";
@@ -172,6 +174,13 @@ export function HomeShowcase() {
     controller: false,
   });
   const prefersReducedMotion = useReducedMotion();
+  const { isNavbarComplete } = useIntroSequence();
+
+  // Phase 2: Begin loading Hero Gaming PC only after Navbar entrance finishes
+  useEffect(() => {
+    if (!isNavbarComplete) return;
+    useGLTF.preload(HERO_PC_MODEL.path);
+  }, [isNavbarComplete]);
 
   const modelPaths = {
     ps5: PS5_MODEL_PATH,
@@ -1123,24 +1132,26 @@ export function HomeShowcase() {
 
   return (
     <div ref={rootRef} className="relative w-full bg-[#08090D]">
-      {/* Single persistent 3D Canvas across Hero -> PC -> PS5 -> Keyboard -> Mouse -> Xbox -> Controller */}
-      <SharedPcStage
-        isFloatingActive={isFloatingActive}
-        isStageActive={isStageActive}
-        stageRef={stageRef}
-        ps5StageRef={ps5StageRef}
-        keyboardStageRef={keyboardStageRef}
-        mouseStageRef={mouseStageRef}
-        xboxStageRef={xboxStageRef}
-        controllerStageRef={controllerStageRef}
-        pcDragRef={pcDrag.dragRef}
-        ps5DragRef={ps5Drag.dragRef}
-        keyboardDragRef={keyboardDrag.dragRef}
-        mouseDragRef={mouseDrag.dragRef}
-        xboxDragRef={xboxDrag.dragRef}
-        controllerDragRef={controllerDrag.dragRef}
-        mountedModels={mountedModels}
-      />
+      {/* Single persistent 3D Canvas initialized after Navbar entrance completes */}
+      {isNavbarComplete && (
+        <SharedPcStage
+          isFloatingActive={isFloatingActive}
+          isStageActive={isStageActive}
+          stageRef={stageRef}
+          ps5StageRef={ps5StageRef}
+          keyboardStageRef={keyboardStageRef}
+          mouseStageRef={mouseStageRef}
+          xboxStageRef={xboxStageRef}
+          controllerStageRef={controllerStageRef}
+          pcDragRef={pcDrag.dragRef}
+          ps5DragRef={ps5Drag.dragRef}
+          keyboardDragRef={keyboardDrag.dragRef}
+          mouseDragRef={mouseDrag.dragRef}
+          xboxDragRef={xboxDrag.dragRef}
+          controllerDragRef={controllerDrag.dragRef}
+          mountedModels={mountedModels}
+        />
+      )}
 
       <HeroSection
         visualSlotRef={heroSlotRef}

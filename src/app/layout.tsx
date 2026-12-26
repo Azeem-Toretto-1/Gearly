@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { IntroSequenceProvider } from "@/components/animations/IntroSequenceProvider";
 import { SmoothScrollProvider } from "@/components/animations/SmoothScrollProvider";
 import { Navbar } from "@/components/layout/Navbar";
 import "./globals.css";
@@ -32,8 +33,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col bg-[#08090D] text-foreground">
         <SmoothScrollProvider>
-          <Navbar />
-          {children}
+          <IntroSequenceProvider>
+            <Navbar />
+            {children}
+          </IntroSequenceProvider>
         </SmoothScrollProvider>
       </body>
     </html>

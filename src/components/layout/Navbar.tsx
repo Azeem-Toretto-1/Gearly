@@ -6,6 +6,7 @@ import { useGSAP } from "@gsap/react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import gsap from "gsap";
 import { Menu, X } from "lucide-react";
+import { useIntroSequence } from "@/components/animations/IntroSequenceProvider";
 import { useSmoothScroll } from "@/components/animations/SmoothScrollProvider";
 import { NAV_ITEMS } from "@/config/navigation";
 import { cn } from "@/lib/utils";
@@ -33,6 +34,7 @@ export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const prefersReducedMotion = useReducedMotion();
   const { scrollTo } = useSmoothScroll();
+  const { markNavbarComplete } = useIntroSequence();
 
   useEffect(() => {
     const sectionIds = ["home", ...NAV_ITEMS.map((item) => item.id)];
@@ -100,6 +102,7 @@ export function Navbar() {
         if (pillBackdrop) gsap.set(pillBackdrop, { scaleX: 1, opacity: 1 });
         if (navItems?.length) gsap.set(navItems, { x: 0, opacity: 1 });
         if (mobileTrigger) gsap.set(mobileTrigger, { x: 0, opacity: 1 });
+        markNavbarComplete();
         return;
       }
 
@@ -107,7 +110,9 @@ export function Navbar() {
       const rect = logo.getBoundingClientRect();
       const dx = window.innerWidth / 2 - (rect.left + rect.width / 2);
 
-      const tl = gsap.timeline();
+      const tl = gsap.timeline({
+        onComplete: markNavbarComplete,
+      });
 
       // Part 1: Logo reveals at the header's top position (never vertical center)
       tl.fromTo(
@@ -176,7 +181,7 @@ export function Navbar() {
         );
       }
     },
-    { scope: headerRef, dependencies: [prefersReducedMotion] }
+    { scope: headerRef, dependencies: [prefersReducedMotion, markNavbarComplete] }
   );
 
   return (

@@ -7,6 +7,7 @@ import { useReducedMotion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight } from "lucide-react";
+import { useIntroSequence } from "@/components/animations/IntroSequenceProvider";
 import LightRays from "@/components/ui/LightRays";
 import { SpecularButton } from "@/components/ui/SpecularButton";
 import { StarBorderButton } from "@/components/ui/StarBorderButton";
@@ -37,9 +38,11 @@ export function HeroSection({
   const sectionRef = useRef<HTMLElement>(null);
   const [isFloatingActive, setIsFloatingActive] = useState(false);
   const prefersReducedMotion = useReducedMotion();
+  const { isNavbarComplete } = useIntroSequence();
 
   useGSAP(
     () => {
+      if (!isNavbarComplete) return;
       const section = sectionRef.current;
       if (!section) return;
 
@@ -97,7 +100,10 @@ export function HeroSection({
         "<+0.12"
       );
     },
-    { scope: sectionRef, dependencies: [prefersReducedMotion] }
+    {
+      scope: sectionRef,
+      dependencies: [isNavbarComplete, prefersReducedMotion, onRevealComplete],
+    }
   );
 
   return (
@@ -107,26 +113,28 @@ export function HeroSection({
       aria-label="GEARLY Hero"
       className="relative flex min-h-[100svh] w-full items-center overflow-x-clip bg-[#08090D] pt-28 pb-12 sm:pt-32 sm:pb-16 lg:pt-28 lg:pb-14"
     >
-      {/* React Bits LightRays WebGL2 Background */}
+      {/* React Bits LightRays WebGL2 Background (initialized after Navbar completes) */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-0"
       >
-        <LightRays
-          raysOrigin="top-center"
-          raysColor="#C6FF3D"
-          raysSpeed={0.85}
-          lightSpread={0.55}
-          rayLength={2.8}
-          glow={0.5}
-          haze={0.28}
-          opacity={0.42}
-          maxDevicePixelRatio={1}
-          followMouse
-          mouseInfluence={0.1}
-          cursorShadow
-          clickPulse
-        />
+        {isNavbarComplete && (
+          <LightRays
+            raysOrigin="top-center"
+            raysColor="#C6FF3D"
+            raysSpeed={0.85}
+            lightSpread={0.55}
+            rayLength={2.8}
+            glow={0.5}
+            haze={0.28}
+            opacity={0.42}
+            maxDevicePixelRatio={1}
+            followMouse
+            mouseInfluence={0.1}
+            cursorShadow
+            clickPulse
+          />
+        )}
       </div>
 
       {/* Balanced Two-Column Content */}
