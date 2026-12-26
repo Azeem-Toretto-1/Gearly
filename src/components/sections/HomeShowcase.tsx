@@ -9,6 +9,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { PcStageState } from "@/components/three/HeroPcModel";
 import { GearMarqueeSection } from "./GearMarqueeSection";
 import { HeroSection } from "./HeroSection";
+import { KeyboardSection } from "./KeyboardSection";
 import { PcSection } from "./PcSection";
 import { Ps5Section } from "./Ps5Section";
 
@@ -51,7 +52,7 @@ function lerpSlot(a: SlotMetrics, b: SlotMetrics, t: number): SlotMetrics {
 
 /**
  * Coordinates the persistent single-Canvas 3D transitions across
- * Hero -> Gaming PCs -> PlayStation 5.
+ * Hero -> Gaming PCs -> PlayStation 5 -> Gaming Keyboards.
  */
 export function HomeShowcase() {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -67,6 +68,11 @@ export function HomeShowcase() {
   const ps5RightSlotRef = useRef<HTMLDivElement>(null);
   const ps5ContentRef = useRef<HTMLDivElement>(null);
 
+  const keyboardSectionRef = useRef<HTMLElement>(null);
+  const keyboardCenterSlotRef = useRef<HTMLDivElement>(null);
+  const keyboardLeftSlotRef = useRef<HTMLDivElement>(null);
+  const keyboardContentRef = useRef<HTMLDivElement>(null);
+
   const [isFloatingActive, setIsFloatingActive] = useState(false);
   const prefersReducedMotion = useReducedMotion();
 
@@ -75,6 +81,8 @@ export function HomeShowcase() {
     pcSplit: 0,
     pcToPs5: 0,
     ps5Split: 0,
+    ps5ToKeyboard: 0,
+    keyboardSplit: 0,
   });
 
   const stageRef = useRef<PcStageState>({
@@ -95,54 +103,99 @@ export function HomeShowcase() {
     visible: false,
   });
 
+  const keyboardStageRef = useRef<PcStageState>({
+    screenX: 0.5,
+    screenY: 0.5,
+    heightFraction: 0.54,
+    scrollYaw: 0,
+    opacity: 0,
+    visible: false,
+  });
+
   const syncStageFromDom = useCallback(() => {
     const hero = measureSlot(heroSlotRef.current);
     const pcCenter = measureSlot(pcCenterSlotRef.current);
     const pcLeft = measureSlot(pcLeftSlotRef.current);
     const ps5Center = measureSlot(ps5CenterSlotRef.current);
     const ps5Right = measureSlot(ps5RightSlotRef.current);
+    const kbCenter = measureSlot(keyboardCenterSlotRef.current);
+    const kbLeft = measureSlot(keyboardLeftSlotRef.current);
 
-    const { heroToPc, pcSplit, pcToPs5, ps5Split } = progressRef.current;
+    const {
+      heroToPc,
+      pcSplit,
+      pcToPs5,
+      ps5Split,
+      ps5ToKeyboard,
+      keyboardSplit,
+    } = progressRef.current;
 
     // 1. Hero -> PC Center -> PC Left
     const pcIntro = lerpSlot(hero, pcCenter, heroToPc);
     const pcSettled = lerpSlot(pcIntro, pcLeft, pcSplit);
 
-    // 2. Shared downward travel & transformation carrier: PC Left -> PS5 Center
-    const handoffCarrier = lerpSlot(pcSettled, ps5Center, pcToPs5);
-    const handoffTurn = Math.sin(pcToPs5 * Math.PI) * 0.9;
+    // 2. Shared PC -> PS5 handoff carrier
+    const pcPs5Carrier = lerpSlot(pcSettled, ps5Center, pcToPs5);
+    const pcPs5Turn = Math.sin(pcToPs5 * Math.PI) * 0.9;
 
-    // Progressive handoff: PC yields to PS5 while both share the exact same trajectory
     const pcOpacity = Math.min(
       1,
       Math.max(0, 1 - Math.max(0, pcToPs5 - 0.15) / 0.65)
     );
-    const ps5Opacity = Math.min(
-      1,
-      Math.max(0, (pcToPs5 - 0.25) / 0.65)
-    );
 
-    stageRef.current.screenX = handoffCarrier.cx;
-    stageRef.current.screenY = handoffCarrier.cy;
-    stageRef.current.heightFraction = handoffCarrier.hf;
-    stageRef.current.scrollYaw = heroToPc * 0.25 + pcSplit * 0.35 + handoffTurn;
+    stageRef.current.screenX = pcPs5Carrier.cx;
+    stageRef.current.screenY = pcPs5Carrier.cy;
+    stageRef.current.heightFraction = pcPs5Carrier.hf;
+    stageRef.current.scrollYaw = heroToPc * 0.25 + pcSplit * 0.35 + pcPs5Turn;
     stageRef.current.opacity = pcOpacity;
     stageRef.current.visible =
       pcOpacity > 0.01 &&
-      handoffCarrier.cy > -0.6 &&
-      handoffCarrier.cy < 1.6;
+      pcPs5Carrier.cy > -0.6 &&
+      pcPs5Carrier.cy < 1.6;
 
-    // 3. PS5 inherits handoff carrier at center, then glides to PS5 Right
-    const finalPs5Slot = lerpSlot(handoffCarrier, ps5Right, ps5Split);
+    // 3. PS5 Center -> PS5 Right -> Shared PS5 -> Keyboard handoff carrier
+    const ps5Settled = lerpSlot(pcPs5Carrier, ps5Right, ps5Split);
+    const ps5KbCarrier = lerpSlot(ps5Settled, kbCenter, ps5ToKeyboard);
+    const ps5KbTurn = Math.sin(ps5ToKeyboard * Math.PI) * 0.9;
 
-    ps5StageRef.current.screenX = finalPs5Slot.cx;
-    ps5StageRef.current.screenY = finalPs5Slot.cy;
-    ps5StageRef.current.heightFraction = finalPs5Slot.hf;
+    const ps5EnterOpacity = Math.min(
+      1,
+      Math.max(0, (pcToPs5 - 0.25) / 0.65)
+    );
+    const ps5ExitOpacity = Math.min(
+      1,
+      Math.max(0, 1 - Math.max(0, ps5ToKeyboard - 0.15) / 0.65)
+    );
+    const ps5Opacity = ps5EnterOpacity * ps5ExitOpacity;
+
+    ps5StageRef.current.screenX = ps5KbCarrier.cx;
+    ps5StageRef.current.screenY = ps5KbCarrier.cy;
+    ps5StageRef.current.heightFraction = ps5KbCarrier.hf;
     ps5StageRef.current.scrollYaw =
-      -0.65 * (1 - pcToPs5) + handoffTurn - ps5Split * 0.2;
+      -0.65 * (1 - pcToPs5) + pcPs5Turn - ps5Split * 0.2 + ps5KbTurn;
     ps5StageRef.current.opacity = ps5Opacity;
     ps5StageRef.current.visible =
-      ps5Opacity > 0.01 && finalPs5Slot.cy > -0.6 && finalPs5Slot.cy < 1.6;
+      ps5Opacity > 0.01 &&
+      ps5KbCarrier.cy > -0.6 &&
+      ps5KbCarrier.cy < 1.6;
+
+    // 4. Keyboard inherits PS5 carrier at center, then glides to Keyboard Left
+    const finalKbSlot = lerpSlot(ps5KbCarrier, kbLeft, keyboardSplit);
+    const keyboardOpacity = Math.min(
+      1,
+      Math.max(0, (ps5ToKeyboard - 0.25) / 0.65)
+    );
+
+    keyboardStageRef.current.screenX = finalKbSlot.cx;
+    keyboardStageRef.current.screenY = finalKbSlot.cy;
+    keyboardStageRef.current.heightFraction = finalKbSlot.hf;
+    keyboardStageRef.current.scrollYaw =
+      -0.55 * (1 - ps5ToKeyboard) + ps5KbTurn - keyboardSplit * 0.12;
+    keyboardStageRef.current.opacity = keyboardOpacity;
+    keyboardStageRef.current.visible =
+      keyboardOpacity > 0.01 &&
+      finalKbSlot.cy > -0.6 &&
+      finalKbSlot.cy < 1.6;
   }, []);
 
   // Sync slot coordinates on mount, scroll, and resize for zero-gap tracking
@@ -162,14 +215,27 @@ export function HomeShowcase() {
       const pcContent = pcContentRef.current;
       const ps5Section = ps5SectionRef.current;
       const ps5Content = ps5ContentRef.current;
-      if (!pcSection || !pcContent || !ps5Section || !ps5Content) return;
+      const kbSection = keyboardSectionRef.current;
+      const kbContent = keyboardContentRef.current;
+      if (
+        !pcSection ||
+        !pcContent ||
+        !ps5Section ||
+        !ps5Content ||
+        !kbSection ||
+        !kbContent
+      ) {
+        return;
+      }
 
       if (prefersReducedMotion) {
-        gsap.set([pcContent, ps5Content], { opacity: 1, y: 0 });
+        gsap.set([pcContent, ps5Content, kbContent], { opacity: 1, y: 0 });
         progressRef.current.heroToPc = 0;
         progressRef.current.pcSplit = 0;
         progressRef.current.pcToPs5 = 0;
         progressRef.current.ps5Split = 0;
+        progressRef.current.ps5ToKeyboard = 0;
+        progressRef.current.keyboardSplit = 0;
         syncStageFromDom();
 
         ScrollTrigger.create({
@@ -200,6 +266,22 @@ export function HomeShowcase() {
           onLeaveBack: () => {
             progressRef.current.pcToPs5 = 0;
             progressRef.current.ps5Split = 0;
+            syncStageFromDom();
+          },
+        });
+
+        ScrollTrigger.create({
+          trigger: kbSection,
+          start: "top 80%",
+          end: "bottom bottom",
+          onUpdate: (self) => {
+            progressRef.current.ps5ToKeyboard = self.progress > 0.05 ? 1 : 0;
+            progressRef.current.keyboardSplit = self.progress > 0.2 ? 1 : 0;
+            syncStageFromDom();
+          },
+          onLeaveBack: () => {
+            progressRef.current.ps5ToKeyboard = 0;
+            progressRef.current.keyboardSplit = 0;
             syncStageFromDom();
           },
         });
@@ -287,17 +369,59 @@ export function HomeShowcase() {
           { opacity: 1, y: 0, ease: "power2.out", duration: 0.75 },
           0.25
         );
+
+      // Phase 5: PS5 travels down with scroll and transforms into Keyboard at Keyboard Section center
+      gsap.to(progressRef.current, {
+        ps5ToKeyboard: 1,
+        ease: "none",
+        scrollTrigger: {
+          trigger: kbSection,
+          start: "top 95%",
+          end: "top top",
+          scrub: 0.45,
+          onUpdate: syncStageFromDom,
+        },
+      });
+
+      // Phase 6: Keyboard glides from center -> left while revealing Keyboard content on right
+      const kbSplitTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: kbSection,
+          start: "top top",
+          end: "62% bottom",
+          scrub: 0.55,
+          onUpdate: syncStageFromDom,
+        },
+      });
+
+      kbSplitTl
+        .to(
+          progressRef.current,
+          {
+            keyboardSplit: 1,
+            ease: "power2.inOut",
+            duration: 1,
+          },
+          0
+        )
+        .fromTo(
+          kbContent,
+          { opacity: 0, y: 32 },
+          { opacity: 1, y: 0, ease: "power2.out", duration: 0.75 },
+          0.25
+        );
     },
     { scope: rootRef, dependencies: [prefersReducedMotion, syncStageFromDom] }
   );
 
   return (
     <div ref={rootRef} className="relative w-full bg-[#08090D]">
-      {/* Single persistent 3D Canvas across Hero -> PC -> PS5 */}
+      {/* Single persistent 3D Canvas across Hero -> PC -> PS5 -> Keyboard */}
       <SharedPcStage
         isFloatingActive={isFloatingActive}
         stageRef={stageRef}
         ps5StageRef={ps5StageRef}
+        keyboardStageRef={keyboardStageRef}
       />
 
       <HeroSection
@@ -319,6 +443,13 @@ export function HomeShowcase() {
         centerSlotRef={ps5CenterSlotRef}
         targetSlotRef={ps5RightSlotRef}
         contentRef={ps5ContentRef}
+      />
+
+      <KeyboardSection
+        sectionRef={keyboardSectionRef}
+        centerSlotRef={keyboardCenterSlotRef}
+        targetSlotRef={keyboardLeftSlotRef}
+        contentRef={keyboardContentRef}
       />
     </div>
   );
