@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Navbar } from "@/components/layout/Navbar";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -16,6 +17,10 @@ export const metadata: Metadata = {
   title: "GEARLY — Precision 3D Gaming Hardware",
   description:
     "Immersive 3D gaming accessories store featuring precision-engineered hardware.",
+  icons: {
+    icon: [{ url: "/images/gearly-logo.png", type: "image/png" }],
+    apple: [{ url: "/images/gearly-logo.png", type: "image/png" }],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -24,7 +29,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} dark h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-background text-foreground">
+      <body className="min-h-full flex flex-col bg-[#08090D] text-foreground">
+        <Navbar />
         {children}
       </body>
     </html>
