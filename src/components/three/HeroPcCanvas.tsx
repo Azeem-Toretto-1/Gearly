@@ -74,11 +74,12 @@ export function HeroPcCanvas({ isFloatingActive }: HeroPcCanvasProps) {
             penumbra={1}
           />
 
-          {/* Cool slate fill light */}
+          {/* Cool slate fill light + subtle interior highlight */}
           <pointLight position={[3, -2, -2.5]} intensity={1.15} color="#9297a3" />
+          <pointLight position={[0, 0.15, 0.25]} intensity={2.2} distance={3} color="#c6ff3d" />
 
           <Suspense fallback={null}>
-            <Environment preset="city" environmentIntensity={0.7} />
+            <Environment preset="city" environmentIntensity={0.45} />
             <HeroPcModel isFloatingActive={isFloatingActive} />
             <ContactShadows
               position={[0, -1.35, 0]}
