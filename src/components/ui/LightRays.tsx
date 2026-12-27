@@ -42,6 +42,7 @@ export interface LightRaysProps {
   lightMode?: boolean;
   opacity?: number;
   maxDevicePixelRatio?: number;
+  onReady?: () => void;
   className?: string;
   style?: CSSProperties;
 }
@@ -308,13 +309,19 @@ export default function LightRays({
   lightMode = false,
   opacity = 1,
   maxDevicePixelRatio = 2,
+  onReady,
   className = "",
   style,
 }: LightRaysProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wakeRef = useRef<(() => void) | null>(null);
+  const onReadyRef = useRef(onReady);
   const [generation, setGeneration] = useState(0);
+
+  useEffect(() => {
+    onReadyRef.current = onReady;
+  }, [onReady]);
 
   const settings = useMemo(
     () => ({
@@ -394,7 +401,12 @@ export default function LightRays({
       powerPreference: "high-performance",
     });
     const shader = gl ? link(gl) : null;
-    if (!gl || !shader) return;
+    if (!gl || !shader) {
+      onReadyRef.current?.();
+      return;
+    }
+
+    let didNotifyReady = false;
 
     const reduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
@@ -551,6 +563,11 @@ export default function LightRays({
       gl.uniform1f(u.uLight, s.light ? 1 : 0);
       gl.uniform1f(u.uOpacity, s.opacity);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+      if (!didNotifyReady) {
+        didNotifyReady = true;
+        onReadyRef.current?.();
+      }
 
       const settling =
         Math.abs(aim.x - aimX) > 1e-4 ||

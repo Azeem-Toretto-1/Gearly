@@ -38,22 +38,24 @@ export function HeroSection({
   const sectionRef = useRef<HTMLElement>(null);
   const [isFloatingActive, setIsFloatingActive] = useState(false);
   const prefersReducedMotion = useReducedMotion();
-  const { isNavbarComplete } = useIntroSequence();
+  const { isNavbarComplete, isLightRaysReady, markLightRaysReady } =
+    useIntroSequence();
 
   useGSAP(
     () => {
-      if (!isNavbarComplete) return;
+      if (!isNavbarComplete || !isLightRaysReady) return;
       const section = sectionRef.current;
       if (!section) return;
 
-      const fadeEls = [
+      const leftEls = [
         "[data-hero-eyebrow]",
+        "[data-hero-heading]",
         "[data-hero-description]",
         "[data-hero-ctas]",
       ];
 
       if (prefersReducedMotion) {
-        gsap.set([...fadeEls, "[data-hero-heading]", "[data-hero-visual]"], {
+        gsap.set([...leftEls, "[data-hero-visual]"], {
           opacity: 1,
           y: 0,
           scale: 1,
@@ -75,45 +77,38 @@ export function HeroSection({
       });
 
       tl.fromTo(
-        "[data-hero-heading]",
-        { y: 14 },
+        leftEls,
+        { opacity: 0, y: 24 },
         {
+          opacity: 1,
           y: 0,
-          duration: 0.75,
+          duration: 0.85,
+          stagger: 0.11,
           ease: "power3.out",
           clearProps: "transform",
         }
-      )
-        .fromTo(
-          fadeEls,
-          { opacity: 0, y: 20 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.8,
-            stagger: 0.1,
-            ease: "power3.out",
-            clearProps: "transform",
-          },
-          "<"
-        )
-        .fromTo(
-          "[data-hero-visual]",
-          { opacity: 0, y: 24, scale: 0.96 },
-          {
-            opacity: 1,
-            y: 0,
-            scale: 1,
-            duration: 1.0,
-            ease: "power3.out",
-            clearProps: "transform",
-          },
-          "<+0.12"
-        );
+      ).fromTo(
+        "[data-hero-visual]",
+        { opacity: 0, y: 24, scale: 0.96 },
+        {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          duration: 1.0,
+          ease: "power3.out",
+          clearProps: "transform",
+        },
+        "<+0.12"
+      );
     },
     {
       scope: sectionRef,
-      dependencies: [isNavbarComplete, prefersReducedMotion, onRevealComplete],
+      dependencies: [
+        isNavbarComplete,
+        isLightRaysReady,
+        prefersReducedMotion,
+        onRevealComplete,
+      ],
     }
   );
 
@@ -140,10 +135,12 @@ export function HeroSection({
             haze={0.28}
             opacity={0.42}
             maxDevicePixelRatio={1}
+            intro
             followMouse
             mouseInfluence={0.1}
             cursorShadow
             clickPulse
+            onReady={markLightRaysReady}
           />
         )}
       </div>
@@ -166,7 +163,7 @@ export function HeroSection({
 
             <h1
               data-hero-heading
-              className="font-sans text-[clamp(2.75rem,5.4vw,4.75rem)] font-bold leading-[0.98] tracking-[-0.035em] text-[#F5F5F5]"
+              className="font-sans text-[clamp(2.75rem,5.4vw,4.75rem)] font-bold leading-[0.98] tracking-[-0.035em] text-[#F5F5F5] opacity-0"
             >
               PLAY DIFFERENT.
               <br />

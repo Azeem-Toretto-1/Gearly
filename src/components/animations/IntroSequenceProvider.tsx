@@ -11,12 +11,16 @@ import {
 
 interface IntroSequenceContextValue {
   isNavbarComplete: boolean;
+  isLightRaysReady: boolean;
   markNavbarComplete: () => void;
+  markLightRaysReady: () => void;
 }
 
 const IntroSequenceContext = createContext<IntroSequenceContextValue>({
   isNavbarComplete: false,
+  isLightRaysReady: false,
   markNavbarComplete: () => {},
+  markLightRaysReady: () => {},
 });
 
 export function useIntroSequence() {
@@ -25,19 +29,30 @@ export function useIntroSequence() {
 
 /**
  * Coordinates the initial page-load sequence:
- * Phase 1: Navbar entrance & pill expansion runs uncontested.
- * Phase 2: Once Navbar completes, Hero content, LightRays, and 3D Gaming PC initialize.
+ * Stage 1: Navbar entrance & pill expansion runs uncontested.
+ * Stage 2: Once Navbar completes, LightRays background initializes & renders.
+ * Stage 3: Once LightRays is ready, Hero content reveals and 3D Gaming PC initializes.
  */
 export function IntroSequenceProvider({ children }: { children: ReactNode }) {
   const [isNavbarComplete, setIsNavbarComplete] = useState(false);
+  const [isLightRaysReady, setIsLightRaysReady] = useState(false);
 
   const markNavbarComplete = useCallback(() => {
     setIsNavbarComplete(true);
   }, []);
 
+  const markLightRaysReady = useCallback(() => {
+    setIsLightRaysReady(true);
+  }, []);
+
   const value = useMemo(
-    () => ({ isNavbarComplete, markNavbarComplete }),
-    [isNavbarComplete, markNavbarComplete]
+    () => ({
+      isNavbarComplete,
+      isLightRaysReady,
+      markNavbarComplete,
+      markLightRaysReady,
+    }),
+    [isNavbarComplete, isLightRaysReady, markNavbarComplete, markLightRaysReady]
   );
 
   return (

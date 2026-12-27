@@ -184,13 +184,13 @@ export function HomeShowcase() {
     controller: false,
   });
   const prefersReducedMotion = useReducedMotion();
-  const { isNavbarComplete } = useIntroSequence();
+  const { isNavbarComplete, isLightRaysReady } = useIntroSequence();
 
-  // Phase 2: Begin loading Hero Gaming PC only after Navbar entrance finishes
+  // Stage 3: Begin loading Hero Gaming PC only after Navbar & LightRays are ready
   useEffect(() => {
-    if (!isNavbarComplete) return;
+    if (!isNavbarComplete || !isLightRaysReady) return;
     useGLTF.preload(HERO_PC_MODEL.path);
-  }, [isNavbarComplete]);
+  }, [isNavbarComplete, isLightRaysReady]);
 
   const modelPaths = {
     ps5: PS5_MODEL_PATH,
@@ -1121,8 +1121,8 @@ export function HomeShowcase() {
 
   return (
     <div ref={rootRef} className="relative w-full bg-[#08090D]">
-      {/* Single persistent 3D Canvas initialized after Navbar entrance completes */}
-      {isNavbarComplete && (
+      {/* Single persistent 3D Canvas initialized after Navbar & LightRays are ready */}
+      {isNavbarComplete && isLightRaysReady && (
         <SharedPcStage
           isFloatingActive={isFloatingActive}
           isStageActive={isStageActive}
