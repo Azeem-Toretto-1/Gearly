@@ -31,6 +31,11 @@ const SharedPcStage = dynamic(
   { ssr: false }
 );
 
+const Antigravity = dynamic(
+  () => import("@/components/ui/Antigravity").then((mod) => mod.Antigravity),
+  { ssr: false }
+);
+
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 interface SlotMetrics {
@@ -142,6 +147,7 @@ function handoffEnter(t: number): number {
  */
 export function HomeShowcase() {
   const rootRef = useRef<HTMLDivElement>(null);
+  const showcaseBgRef = useRef<HTMLDivElement>(null);
   const heroSlotRef = useRef<HTMLDivElement>(null);
 
   const pcSectionRef = useRef<HTMLElement>(null);
@@ -1150,53 +1156,77 @@ export function HomeShowcase() {
 
       <GearMarqueeSection />
 
-      <PcSection
-        sectionRef={pcSectionRef}
-        centerSlotRef={pcCenterSlotRef}
-        targetSlotRef={pcLeftSlotRef}
-        contentRef={pcContentRef}
-        dragHandlers={pcDrag.handlers}
-      />
+      {/* Continuous shared Antigravity particle field across all 6 product sections */}
+      <div
+        ref={showcaseBgRef}
+        className="gearly-showcase-antigravity relative w-full bg-[#08090D]"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0"
+        >
+          <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
+            {isNavbarComplete && isLightRaysReady && (
+              <Antigravity
+                regionRef={showcaseBgRef}
+                count={210}
+                magnetRadius={175}
+                particleSize={1}
+                waveSpeed={0.55}
+                clickRipple
+              />
+            )}
+          </div>
+        </div>
 
-      <Ps5Section
-        sectionRef={ps5SectionRef}
-        centerSlotRef={ps5CenterSlotRef}
-        targetSlotRef={ps5RightSlotRef}
-        contentRef={ps5ContentRef}
-        dragHandlers={ps5Drag.handlers}
-      />
+        <PcSection
+          sectionRef={pcSectionRef}
+          centerSlotRef={pcCenterSlotRef}
+          targetSlotRef={pcLeftSlotRef}
+          contentRef={pcContentRef}
+          dragHandlers={pcDrag.handlers}
+        />
 
-      <KeyboardSection
-        sectionRef={keyboardSectionRef}
-        centerSlotRef={keyboardCenterSlotRef}
-        targetSlotRef={keyboardLeftSlotRef}
-        contentRef={keyboardContentRef}
-        dragHandlers={keyboardDrag.handlers}
-      />
+        <Ps5Section
+          sectionRef={ps5SectionRef}
+          centerSlotRef={ps5CenterSlotRef}
+          targetSlotRef={ps5RightSlotRef}
+          contentRef={ps5ContentRef}
+          dragHandlers={ps5Drag.handlers}
+        />
 
-      <MouseSection
-        sectionRef={mouseSectionRef}
-        centerSlotRef={mouseCenterSlotRef}
-        targetSlotRef={mouseRightSlotRef}
-        contentRef={mouseContentRef}
-        dragHandlers={mouseDrag.handlers}
-      />
+        <KeyboardSection
+          sectionRef={keyboardSectionRef}
+          centerSlotRef={keyboardCenterSlotRef}
+          targetSlotRef={keyboardLeftSlotRef}
+          contentRef={keyboardContentRef}
+          dragHandlers={keyboardDrag.handlers}
+        />
 
-      <XboxPsSection
-        sectionRef={xboxSectionRef}
-        centerSlotRef={xboxCenterSlotRef}
-        targetSlotRef={xboxLeftSlotRef}
-        contentRef={xboxContentRef}
-        dragHandlers={xboxDrag.handlers}
-      />
+        <MouseSection
+          sectionRef={mouseSectionRef}
+          centerSlotRef={mouseCenterSlotRef}
+          targetSlotRef={mouseRightSlotRef}
+          contentRef={mouseContentRef}
+          dragHandlers={mouseDrag.handlers}
+        />
 
-      <XboxControllerSection
-        sectionRef={controllerSectionRef}
-        centerSlotRef={controllerCenterSlotRef}
-        targetSlotRef={controllerRightSlotRef}
-        contentRef={controllerContentRef}
-        dragHandlers={controllerDrag.handlers}
-      />
+        <XboxPsSection
+          sectionRef={xboxSectionRef}
+          centerSlotRef={xboxCenterSlotRef}
+          targetSlotRef={xboxLeftSlotRef}
+          contentRef={xboxContentRef}
+          dragHandlers={xboxDrag.handlers}
+        />
+
+        <XboxControllerSection
+          sectionRef={controllerSectionRef}
+          centerSlotRef={controllerCenterSlotRef}
+          targetSlotRef={controllerRightSlotRef}
+          contentRef={controllerContentRef}
+          dragHandlers={controllerDrag.handlers}
+        />
+      </div>
     </div>
   );
 }
