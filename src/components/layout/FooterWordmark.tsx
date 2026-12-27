@@ -116,7 +116,7 @@ export function FooterWordmark() {
           {/* Base Layer: Transparent interior with subtle dark grey outline */}
           <span
             aria-hidden="true"
-            className="font-sans text-[clamp(4.5rem,21vw,21rem)] font-bold leading-[0.86] tracking-[-0.045em] text-transparent [-webkit-text-stroke:1.25px_rgba(255,255,255,0.16)] sm:[-webkit-text-stroke:1.75px_rgba(255,255,255,0.16)]"
+            className="font-display text-[clamp(4.5rem,21vw,21rem)] font-bold leading-[0.86] tracking-[-0.035em] text-transparent [-webkit-text-stroke:1.25px_rgba(255,255,255,0.16)] sm:[-webkit-text-stroke:1.75px_rgba(255,255,255,0.16)]"
           >
             GEARLY
           </span>
@@ -136,7 +136,7 @@ export function FooterWordmark() {
               } as React.CSSProperties
             }
             className={cn(
-              "pointer-events-none absolute inset-0 font-sans text-[clamp(4.5rem,21vw,21rem)] font-bold leading-[0.86] tracking-[-0.045em] bg-[linear-gradient(135deg,#e2ff8a_0%,#c6ff3d_45%,#8ecc14_100%)] bg-clip-text text-transparent [-webkit-text-stroke:1.25px_rgba(8,9,13,0.75)] sm:[-webkit-text-stroke:1.75px_rgba(8,9,13,0.75)] drop-shadow-[0_0_22px_rgba(198,255,61,0.2)] transition-opacity duration-350 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
+              "pointer-events-none absolute inset-0 font-display text-[clamp(4.5rem,21vw,21rem)] font-bold leading-[0.86] tracking-[-0.035em] bg-[linear-gradient(135deg,#e2ff8a_0%,#c6ff3d_45%,#8ecc14_100%)] bg-clip-text text-transparent [-webkit-text-stroke:1.25px_rgba(8,9,13,0.75)] sm:[-webkit-text-stroke:1.75px_rgba(8,9,13,0.75)] drop-shadow-[0_0_22px_rgba(198,255,61,0.2)] transition-opacity duration-350 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
               isActive ? "opacity-100" : "opacity-0"
             )}
           >

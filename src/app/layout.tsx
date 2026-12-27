@@ -1,14 +1,21 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Inter, Oxanium } from "next/font/google";
 import { IntroSequenceProvider } from "@/components/animations/IntroSequenceProvider";
 import { SmoothScrollProvider } from "@/components/animations/SmoothScrollProvider";
 import { Navbar } from "@/components/layout/Navbar";
 import { CustomCursor } from "@/components/ui/CustomCursor";
+import { WishlistProvider } from "@/components/wishlist/WishlistProvider";
 import { SITE_CONFIG, SITE_URL } from "@/lib/siteConfig";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+});
+
+const oxanium = Oxanium({
+  variable: "--font-oxanium",
+  weight: ["500", "600", "700"],
   subsets: ["latin"],
 });
 
@@ -76,16 +83,31 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} dark h-full antialiased`}
+      className={`${inter.variable} ${oxanium.variable} ${geistMono.variable} dark h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#08090D] text-foreground">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+        <link
+          href="https://fonts.googleapis.com/css2?family=Corinthia:wght@400;700&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body className="min-h-full flex flex-col bg-[#08090D] text-[#F5F5F5]">
         <CustomCursor />
-        <SmoothScrollProvider>
-          <IntroSequenceProvider>
-            <Navbar />
-            {children}
-          </IntroSequenceProvider>
-        </SmoothScrollProvider>
+        <WishlistProvider>
+          <SmoothScrollProvider>
+            <IntroSequenceProvider>
+              <Navbar />
+              {children}
+            </IntroSequenceProvider>
+          </SmoothScrollProvider>
+        </WishlistProvider>
       </body>
     </html>
   );

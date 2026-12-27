@@ -273,7 +273,7 @@ export function Footer() {
             data-footer-reveal
             className="flex flex-col gap-4 opacity-0 lg:col-span-3"
           >
-            <h2 className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-[#C6FF3D]">
+            <h2 className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-[#79DCE8]">
               STAY IN THE GAME
             </h2>
 

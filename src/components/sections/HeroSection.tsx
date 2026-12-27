@@ -152,22 +152,28 @@ export function HeroSection({
           <div className="flex flex-col items-start gap-6 lg:col-span-6 lg:gap-7">
             <span
               data-hero-eyebrow
-              className="inline-flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.2em] text-[#C6FF3D] opacity-0"
+              className="inline-flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.2em] text-[#79DCE8] opacity-0"
             >
               <span
                 aria-hidden="true"
-                className="h-1.5 w-1.5 rounded-full bg-[#C6FF3D]"
+                className="h-1.5 w-1.5 rounded-full bg-[#79DCE8]"
               />
               BUILT FOR THE WAY YOU PLAY
             </span>
 
             <h1
               data-hero-heading
-              className="font-sans text-[clamp(2.75rem,5.4vw,4.75rem)] font-bold leading-[0.98] tracking-[-0.035em] text-[#F5F5F5] opacity-0"
+              className="font-display text-[clamp(2.75rem,5.4vw,4.75rem)] font-bold leading-[0.98] tracking-[-0.025em] text-[#F5F5F5] opacity-0"
             >
-              PLAY DIFFERENT.
+              PLAY{" "}
+              <span className="font-script text-[1.28em] font-normal tracking-normal text-[#F5F5F5]">
+                Different.
+              </span>
               <br />
-              PLAY BETTER.
+              PLAY{" "}
+              <span className="font-script text-[1.28em] font-normal tracking-normal text-[#79DCE8]">
+                Better.
+              </span>
             </h1>
 
             <p

@@ -73,15 +73,15 @@ export function KeyboardSection({
               ref={contentRef}
               className="pointer-events-auto flex flex-col items-start gap-5 opacity-0 lg:col-span-6 lg:gap-6"
             >
-              <span className="inline-flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.2em] text-[#C6FF3D]">
+              <span className="inline-flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.2em] text-[#79DCE8]">
                 <span
                   aria-hidden="true"
-                  className="h-1.5 w-1.5 rounded-full bg-[#C6FF3D]"
+                  className="h-1.5 w-1.5 rounded-full bg-[#79DCE8]"
                 />
                 {KEYBOARD_CATEGORY_CONTENT.eyebrow}
               </span>
 
-              <h2 className="font-sans text-[clamp(2.5rem,5vw,4.5rem)] font-bold leading-[0.98] tracking-[-0.035em] text-[#F5F5F5]">
+              <h2 className="font-display text-[clamp(2.5rem,5vw,4.5rem)] font-bold leading-[0.98] tracking-[-0.025em] text-[#F5F5F5]">
                 {KEYBOARD_CATEGORY_CONTENT.heading}
               </h2>
 
@@ -90,7 +90,7 @@ export function KeyboardSection({
               </p>
 
               <div className="pt-2">
-                <StarBorderButton>
+                <StarBorderButton href="/products/keyboards">
                   <span>{KEYBOARD_CATEGORY_CONTENT.ctaLabel}</span>
                   <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </StarBorderButton>
