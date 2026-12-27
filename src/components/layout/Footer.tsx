@@ -221,7 +221,7 @@ export function Footer() {
             aria-label="Explore GEARLY"
             className="flex flex-col gap-4 opacity-0 lg:col-span-2"
           >
-            <h2 className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-[#F5F5F5]">
+            <h2 className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-[#F5F5F5]">
               EXPLORE
             </h2>
             <ul className="flex flex-col gap-2.5">
@@ -245,7 +245,7 @@ export function Footer() {
             data-footer-reveal
             className="flex flex-col gap-4 opacity-0 lg:col-span-3"
           >
-            <h2 className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-[#F5F5F5]">
+            <h2 className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-[#F5F5F5]">
               SUPPORT
             </h2>
             <ul className="flex flex-col gap-2.5">
@@ -273,7 +273,7 @@ export function Footer() {
             data-footer-reveal
             className="flex flex-col gap-4 opacity-0 lg:col-span-3"
           >
-            <h2 className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-[#79DCE8]">
+            <h2 className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-[#79DCE8]">
               STAY IN THE GAME
             </h2>
 

@@ -4,7 +4,6 @@ import { IntroSequenceProvider } from "@/components/animations/IntroSequenceProv
 import { SmoothScrollProvider } from "@/components/animations/SmoothScrollProvider";
 import { Navbar } from "@/components/layout/Navbar";
 import { CustomCursor } from "@/components/ui/CustomCursor";
-import { WishlistProvider } from "@/components/wishlist/WishlistProvider";
 import { SITE_CONFIG, SITE_URL } from "@/lib/siteConfig";
 import "./globals.css";
 
@@ -100,14 +99,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full flex flex-col bg-[#08090D] text-[#F5F5F5]">
         <CustomCursor />
-        <WishlistProvider>
-          <SmoothScrollProvider>
-            <IntroSequenceProvider>
-              <Navbar />
-              {children}
-            </IntroSequenceProvider>
-          </SmoothScrollProvider>
-        </WishlistProvider>
+        <SmoothScrollProvider>
+          <IntroSequenceProvider>
+            <Navbar />
+            {children}
+          </IntroSequenceProvider>
+        </SmoothScrollProvider>
       </body>
     </html>
   );

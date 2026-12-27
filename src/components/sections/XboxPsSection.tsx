@@ -90,7 +90,7 @@ export function XboxPsSection({
               </p>
 
               <div className="pt-2">
-                <StarBorderButton href="/products/xbox-ps">
+                <StarBorderButton>
                   <span>{XBOX_PS_CATEGORY_CONTENT.ctaLabel}</span>
                   <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </StarBorderButton>

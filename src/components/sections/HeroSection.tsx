@@ -166,12 +166,12 @@ export function HeroSection({
               className="font-display text-[clamp(2.75rem,5.4vw,4.75rem)] font-bold leading-[0.98] tracking-[-0.025em] text-[#F5F5F5] opacity-0"
             >
               PLAY{" "}
-              <span className="font-script text-[1.28em] font-normal tracking-normal text-[#F5F5F5]">
+              <span className="font-script text-[1.35em] font-normal leading-[0.8] tracking-normal text-[#F5F5F5]">
                 Different.
               </span>
               <br />
               PLAY{" "}
-              <span className="font-script text-[1.28em] font-normal tracking-normal text-[#79DCE8]">
+              <span className="font-script text-[1.35em] font-normal leading-[0.8] tracking-normal text-[#79DCE8]">
                 Better.
               </span>
             </h1>
