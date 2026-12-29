@@ -62,13 +62,19 @@ export function ShowroomExperience() {
 
   const prefersReducedMotion = useReducedMotion();
   const { scrollTo } = useSmoothScroll();
-  const { isNavbarComplete, isHeroRevealed, markHeroRevealed } =
-    useIntroSequence();
+  const {
+    isNavbarComplete,
+    isLightRaysReady,
+    isHeroRevealed,
+    markLightRaysReady,
+    markHeroRevealed,
+  } = useIntroSequence();
 
   const [isShowroomActive, setIsShowroomActive] = useState(true);
   const [showHeroIntro, setShowHeroIntro] = useState(true);
   const [showWelcomeIntro, setShowWelcomeIntro] = useState(false);
-  const [backdropDimOpacity, setBackdropDimOpacity] = useState(0.68);
+  const [showShowroomScene, setShowShowroomScene] = useState(false);
+  const [backdropDimOpacity, setBackdropDimOpacity] = useState(0.95);
   const [activeStationId, setActiveStationId] =
     useState<ShowroomPlatformId | null>(null);
   const [mountedStations, setMountedStations] = useState<
@@ -156,20 +162,24 @@ export function ShowroomExperience() {
           if (p > 0.62) unlockStation("xbox-controllers");
 
           // Discrete HUD switches:
-          // 1) Hero centered [0 .. 0.032] with dim showroom emerging behind
-          // 2) "WELCOME TO GEARLY" [0.032 .. 0.095] as showroom brightens
+          // 1) Hero centered [0 .. 0.032]: NO showroom visible behind Hero
+          // 2) "WELCOME TO GEARLY" [0.032 .. 0.095]: showroom emerges smoothly behind Welcome
           // 3) Full showroom & glass doors entrance [>= 0.095]
           const nextHero = p < 0.032;
           const nextWelcome = p >= 0.032 && p < 0.095;
+          const nextSceneVisible = p >= 0.028;
           const nextDim =
             p < 0.032
-              ? 0.68
+              ? 0.95
               : p < 0.095
-                ? Math.round((0.68 * (1 - (p - 0.032) / 0.063)) * 20) / 20
+                ? Math.round((0.95 * (1 - (p - 0.032) / 0.063)) * 20) / 20
                 : 0;
           setShowHeroIntro((prev) => (prev === nextHero ? prev : nextHero));
           setShowWelcomeIntro((prev) =>
             prev === nextWelcome ? prev : nextWelcome
+          );
+          setShowShowroomScene((prev) =>
+            prev === nextSceneVisible ? prev : nextSceneVisible
           );
           setBackdropDimOpacity((prev) => (prev === nextDim ? prev : nextDim));
 
@@ -258,7 +268,7 @@ export function ShowroomExperience() {
       {isNavbarComplete && isHeroRevealed && (
         <ShowroomCanvas
           active={isShowroomActive}
-          revealed={isHeroRevealed}
+          revealed={isHeroRevealed && showShowroomScene}
           backdropDimOpacity={backdropDimOpacity}
           cameraProgressRef={cameraProgressRef}
           doorOpenProgressRef={doorOpenProgressRef}
@@ -270,10 +280,13 @@ export function ShowroomExperience() {
       )}
 
       <ShowroomOverlay
-        showHeroIntro={isNavbarComplete && showHeroIntro}
-        showWelcomeIntro={isNavbarComplete && showWelcomeIntro}
+        isNavbarComplete={isNavbarComplete}
+        isLightRaysReady={isLightRaysReady}
+        showHeroIntro={showHeroIntro}
+        showWelcomeIntro={showWelcomeIntro}
         activePlatform={activePlatform}
         isVisible={isShowroomActive}
+        onLightRaysReady={markLightRaysReady}
         onHeroRevealComplete={markHeroRevealed}
         onScrollExplore={() => scrollTo(window.innerHeight * 0.65)}
       />

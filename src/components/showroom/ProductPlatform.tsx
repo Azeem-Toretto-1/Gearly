@@ -33,10 +33,8 @@ export interface ProductPlatformProps {
 const CULL_DISTANCE_Z = 38;
 
 /**
- * Reusable showroom display plinth + normalized 3D product model station.
- * Applies smoked tempered-glass material fixes for the Gaming PC, activates
- * subtle upward cyan/lime light rays when active, and renders sequential
- * animated 3D feature connector lines and compact callout labels.
+ * Clean showroom display plinth + normalized 3D product model station.
+ * Zero extra podium lights or decorative glow meshes for optimal performance.
  */
 export const ProductPlatform = memo(function ProductPlatform({
   config,
@@ -48,9 +46,6 @@ export const ProductPlatform = memo(function ProductPlatform({
   const { gl, camera } = useThree();
   const rootGroupRef = useRef<THREE.Group>(null);
   const modelWrapRef = useRef<THREE.Group>(null);
-  const rayMatRef = useRef<THREE.MeshBasicMaterial>(null);
-  const innerRayMatRef = useRef<THREE.MeshBasicMaterial>(null);
-  const rayOpacityRef = useRef(0);
   const labelWrapRef = useRef<HTMLDivElement>(null);
   const [activeFeatureIdx, setActiveFeatureIdx] = useState<number>(-1);
   const [lineStep, setLineStep] = useState<number>(0);
@@ -111,11 +106,9 @@ export const ProductPlatform = memo(function ProductPlatform({
       wrap.rotation.x = pitch;
     }
 
-    let isStationActive = false;
     if (featureStateRef) {
       const st = featureStateRef.current;
-      isStationActive = st.stationId === config.id;
-      const nextIdx = isStationActive ? st.featureIndex : -1;
+      const nextIdx = st.stationId === config.id ? st.featureIndex : -1;
       if (nextIdx !== activeFeatureIdx) {
         setActiveFeatureIdx(nextIdx);
       }
@@ -128,17 +121,6 @@ export const ProductPlatform = memo(function ProductPlatform({
         const op = nextIdx >= 0 ? Math.min(1, st.lineProgress * 1.6) : 0;
         labelWrapRef.current.style.opacity = op.toFixed(2);
       }
-    }
-
-    // Smoothly fade in gentle upward podium light rays when camera reaches this podium
-    const targetRayOp = isStationActive ? 1 : 0;
-    const damp = 1 - Math.exp(-Math.min(delta, 0.05) * 6);
-    rayOpacityRef.current += (targetRayOp - rayOpacityRef.current) * damp;
-    if (rayMatRef.current) {
-      rayMatRef.current.opacity = rayOpacityRef.current * 0.048;
-    }
-    if (innerRayMatRef.current) {
-      innerRayMatRef.current.opacity = rayOpacityRef.current * 0.024;
     }
   });
 
@@ -203,36 +185,10 @@ export const ProductPlatform = memo(function ProductPlatform({
         />
       </mesh>
 
-      {/* Restrained Accent Rim Ring */}
+      {/* Restrained Perimeter Accent Ring */}
       <mesh position={[0, 0.805, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[1.05, 1.09, 64]} />
         <meshBasicMaterial color={config.accentColor} />
-      </mesh>
-
-      {/* Gentle Upward Podium Light Rays (activated when camera reaches podium) */}
-      <mesh position={[0, 1.48, 0]}>
-        <cylinderGeometry args={[0.92, 0.68, 1.35, 36, 1, true]} />
-        <meshBasicMaterial
-          ref={rayMatRef}
-          color={SHOWROOM_COLORS.cyan}
-          transparent
-          opacity={0}
-          side={THREE.DoubleSide}
-          depthWrite={false}
-          blending={THREE.AdditiveBlending}
-        />
-      </mesh>
-      <mesh position={[0, 1.33, 0]}>
-        <cylinderGeometry args={[0.64, 0.48, 1.05, 28, 1, true]} />
-        <meshBasicMaterial
-          ref={innerRayMatRef}
-          color={SHOWROOM_COLORS.lime}
-          transparent
-          opacity={0}
-          side={THREE.DoubleSide}
-          depthWrite={false}
-          blending={THREE.AdditiveBlending}
-        />
       </mesh>
 
       {/* Product Model */}
@@ -246,11 +202,11 @@ export const ProductPlatform = memo(function ProductPlatform({
         </group>
       </group>
 
-      {/* Active 3D Feature Animated Connector Line & Compact Label */}
+      {/* Active 3D Feature Animated Connector Line & Swiss-Minimal Label */}
       {activeFeature && linePoints.length >= 2 && (
         <group>
           <mesh position={activeFeature.anchorOffset}>
-            <sphereGeometry args={[0.028, 16, 16]} />
+            <sphereGeometry args={[0.026, 16, 16]} />
             <meshBasicMaterial color={config.accentColor} />
           </mesh>
 
@@ -270,7 +226,7 @@ export const ProductPlatform = memo(function ProductPlatform({
           >
             <div
               ref={labelWrapRef}
-              className="pointer-events-none w-[174px] rounded-xl border border-white/[0.14] bg-[#08090D]/90 px-3 py-2 shadow-[0_12px_28px_-10px_rgba(0,0,0,0.9)] backdrop-blur-md transition-opacity duration-200"
+              className="pointer-events-none w-[184px] rounded-xl border border-white/[0.16] bg-[#08090D]/92 px-3.5 py-2.5 shadow-[0_14px_30px_-10px_rgba(0,0,0,0.92)] backdrop-blur-md transition-opacity duration-200"
             >
               <div className="flex items-center gap-1.5">
                 <span
@@ -278,11 +234,11 @@ export const ProductPlatform = memo(function ProductPlatform({
                   className="h-1.5 w-1.5 shrink-0 rounded-full"
                   style={{ backgroundColor: config.accentColor }}
                 />
-                <span className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.12em] text-[#F5F5F5]">
+                <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#F5F5F5]">
                   {activeFeature.title}
                 </span>
               </div>
-              <p className="mt-1 font-sans text-[10px] leading-snug text-[#9297A3]">
+              <p className="mt-1 font-sans text-[11px] leading-snug text-[#B8BDC9]">
                 {activeFeature.description}
               </p>
             </div>

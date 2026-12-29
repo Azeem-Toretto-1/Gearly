@@ -195,7 +195,7 @@ export function Footer() {
               Gear Up. Game On.
             </span>
 
-            <p className="max-w-[34ch] text-sm leading-relaxed text-[#9297A3]">
+            <p className="max-w-[34ch] text-sm leading-relaxed text-[#A8AEBA]">
               Premium gaming gear built for players who demand more from every
               session.
             </p>
@@ -277,7 +277,7 @@ export function Footer() {
               STAY IN THE GAME
             </h2>
 
-            <p className="text-sm leading-relaxed text-[#9297A3]">
+            <p className="text-sm leading-relaxed text-[#A8AEBA]">
               Get updates on new gear, exclusive drops, and gaming essentials.
             </p>
 
