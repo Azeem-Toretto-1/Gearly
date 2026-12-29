@@ -179,7 +179,7 @@ export function ShowroomOverlay({
                     }}
                     className={
                       word === "GEARLY"
-                        ? "font-display text-[clamp(2.5rem,5.8vw,4.75rem)] font-bold tracking-[0.08em] text-[#79DCE8] drop-shadow-[0_4px_20px_rgba(8,9,13,0.85)]"
+                        ? "gearly-rainbow-text font-display text-[clamp(2.5rem,5.8vw,4.75rem)] font-bold tracking-[0.08em] drop-shadow-[0_4px_20px_rgba(8,9,13,0.85)]"
                         : "font-display text-[clamp(2.5rem,5.8vw,4.75rem)] font-bold tracking-[0.08em] text-[#F5F5F5] drop-shadow-[0_4px_20px_rgba(8,9,13,0.85)]"
                     }
                   >

@@ -7,8 +7,8 @@ import { cn } from "@/lib/utils";
 /**
  * Full-width oversized GEARLY typography section directly above the footer.
  * Default state: transparent interior with subtle dark grey outline.
- * Pointer / focus / tap state: reveals an Electric Lime gradient fill ONLY
- * within a soft radial region around the cursor, with smooth trailing motion.
+ * Pointer / focus / tap state: smoothly reveals an animated rainbow gradient
+ * fill ONLY within a soft radial region around the cursor, with trailing motion.
  */
 export function FooterWordmark() {
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -121,7 +121,7 @@ export function FooterWordmark() {
             GEARLY
           </span>
 
-          {/* Overlay Layer: Localized radial Electric Lime gradient around cursor */}
+          {/* Overlay Layer: Localized radial animated rainbow gradient around cursor */}
           <span
             ref={overlayRef}
             aria-hidden="true"
@@ -136,8 +136,8 @@ export function FooterWordmark() {
               } as React.CSSProperties
             }
             className={cn(
-              "pointer-events-none absolute inset-0 font-display text-[clamp(4.5rem,21vw,21rem)] font-bold leading-[0.86] tracking-[-0.035em] bg-[linear-gradient(135deg,#e2ff8a_0%,#c6ff3d_45%,#8ecc14_100%)] bg-clip-text text-transparent [-webkit-text-stroke:1.25px_rgba(8,9,13,0.75)] sm:[-webkit-text-stroke:1.75px_rgba(8,9,13,0.75)] drop-shadow-[0_0_22px_rgba(198,255,61,0.2)] transition-opacity duration-350 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
-              isActive ? "opacity-100" : "opacity-0"
+              "gearly-rainbow-text pointer-events-none absolute inset-0 font-display text-[clamp(4.5rem,21vw,21rem)] font-bold leading-[0.86] tracking-[-0.035em] [-webkit-text-stroke:1.25px_rgba(8,9,13,0.75)] sm:[-webkit-text-stroke:1.75px_rgba(8,9,13,0.75)] transition-opacity duration-350 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
+              isActive ? "opacity-100" : "gearly-rainbow-text-paused opacity-0"
             )}
           >
             GEARLY
