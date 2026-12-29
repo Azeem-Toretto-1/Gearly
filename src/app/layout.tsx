@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist_Mono, Inter, Oxanium } from "next/font/google";
 import { IntroSequenceProvider } from "@/components/animations/IntroSequenceProvider";
 import { SmoothScrollProvider } from "@/components/animations/SmoothScrollProvider";
+import { AmbientSoundToggle } from "@/components/audio/AmbientSoundToggle";
 import { Navbar } from "@/components/layout/Navbar";
 import { CustomCursor } from "@/components/ui/CustomCursor";
 import { SITE_CONFIG, SITE_URL } from "@/lib/siteConfig";
@@ -103,6 +104,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <IntroSequenceProvider>
             <Navbar />
             {children}
+            <AmbientSoundToggle />
           </IntroSequenceProvider>
         </SmoothScrollProvider>
       </body>

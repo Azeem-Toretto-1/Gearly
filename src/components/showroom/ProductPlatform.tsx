@@ -43,7 +43,9 @@ export const ProductPlatform = memo(function ProductPlatform({
   reducedMotion = false,
 }: ProductPlatformProps) {
   const { scene } = useGLTF(config.modelPath);
-  const { gl, camera } = useThree();
+  const { gl, camera, size: viewportSize } = useThree();
+  const isCompact = viewportSize.width < 768;
+  const isTablet = viewportSize.width >= 768 && viewportSize.width < 1024;
   const rootGroupRef = useRef<THREE.Group>(null);
   const modelWrapRef = useRef<THREE.Group>(null);
   const labelWrapRef = useRef<HTMLDivElement>(null);
@@ -127,11 +129,23 @@ export const ProductPlatform = memo(function ProductPlatform({
   const activeFeature =
     activeFeatureIdx >= 0 ? config.features[activeFeatureIdx] : null;
 
+  const responsiveLabelOffset = useMemo<[number, number, number] | null>(() => {
+    if (!activeFeature) return null;
+    const [lx, ly, lz] = activeFeature.labelOffset;
+    if (isCompact) {
+      return [lx * 0.34, ly + 0.18, lz * 0.85];
+    }
+    if (isTablet) {
+      return [lx * 0.65, ly + 0.08, lz * 0.92];
+    }
+    return [lx, ly, lz];
+  }, [activeFeature, isCompact, isTablet]);
+
   const linePoints = useMemo<[number, number, number][]>(() => {
-    if (!activeFeature) return [];
+    if (!activeFeature || !responsiveLabelOffset) return [];
     const t = reducedMotion ? 1 : Math.max(0.05, lineStep);
     const [ax, ay, az] = activeFeature.anchorOffset;
-    const [lx, ly, lz] = activeFeature.labelOffset;
+    const [lx, ly, lz] = responsiveLabelOffset;
     const midX = (ax + lx) * 0.5;
     const midY = ly;
     const midZ = (az + lz) * 0.5;
@@ -157,7 +171,7 @@ export const ProductPlatform = memo(function ProductPlatform({
         THREE.MathUtils.lerp(midZ, lz, u),
       ],
     ];
-  }, [activeFeature, lineStep, reducedMotion]);
+  }, [activeFeature, responsiveLabelOffset, lineStep, reducedMotion]);
 
   return (
     <group
@@ -203,7 +217,7 @@ export const ProductPlatform = memo(function ProductPlatform({
       </group>
 
       {/* Active 3D Feature Animated Connector Line & Swiss-Minimal Label */}
-      {activeFeature && linePoints.length >= 2 && (
+      {activeFeature && responsiveLabelOffset && linePoints.length >= 2 && (
         <group>
           <mesh position={activeFeature.anchorOffset}>
             <sphereGeometry args={[0.026, 16, 16]} />
@@ -219,14 +233,14 @@ export const ProductPlatform = memo(function ProductPlatform({
           />
 
           <Html
-            position={activeFeature.labelOffset}
+            position={responsiveLabelOffset}
             center
-            distanceFactor={5.2}
+            distanceFactor={isCompact ? 3.8 : isTablet ? 4.5 : 5.2}
             zIndexRange={[35, 0]}
           >
             <div
               ref={labelWrapRef}
-              className="pointer-events-none w-[184px] rounded-xl border border-white/[0.16] bg-[#08090D]/92 px-3.5 py-2.5 shadow-[0_14px_30px_-10px_rgba(0,0,0,0.92)] backdrop-blur-md transition-opacity duration-200"
+              className="pointer-events-none w-[150px] rounded-xl border border-white/[0.16] bg-[#08090D]/92 px-2.5 py-2 shadow-[0_14px_30px_-10px_rgba(0,0,0,0.92)] backdrop-blur-md transition-opacity duration-200 sm:w-[172px] sm:px-3 sm:py-2.5 lg:w-[184px] lg:px-3.5"
             >
               <div className="flex items-center gap-1.5">
                 <span
@@ -234,11 +248,11 @@ export const ProductPlatform = memo(function ProductPlatform({
                   className="h-1.5 w-1.5 shrink-0 rounded-full"
                   style={{ backgroundColor: config.accentColor }}
                 />
-                <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#F5F5F5]">
+                <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.11em] text-[#F5F5F5] sm:text-[10px] sm:tracking-[0.12em]">
                   {activeFeature.title}
                 </span>
               </div>
-              <p className="mt-1 font-sans text-[11px] leading-snug text-[#B8BDC9]">
+              <p className="mt-1 font-sans text-[10px] leading-snug text-[#B8BDC9] sm:text-[11px]">
                 {activeFeature.description}
               </p>
             </div>

@@ -37,13 +37,15 @@ function smooth01(t: number): number {
 function getOrbitPosition(
   platform: ShowroomPlatformConfig,
   angle: number,
+  radiusScale: number,
   out: THREE.Vector3
 ) {
   const [px, , pz] = platform.position;
+  const r = platform.orbitRadius * radiusScale;
   // Camera always stays on the front (+Z) / corridor side of the plinth
-  const x = px * 0.45 + Math.sin(angle) * platform.orbitRadius * 0.72;
-  const z = pz + Math.cos(angle) * platform.orbitRadius;
-  out.set(x, platform.orbitHeight, z);
+  const x = px * 0.45 + Math.sin(angle) * r * 0.72;
+  const z = pz + Math.cos(angle) * r;
+  out.set(x, platform.orbitHeight + (radiusScale > 1 ? 0.16 : 0), z);
 }
 
 /**
@@ -58,7 +60,7 @@ export function ShowroomCameraRig({
   featureStateRef,
   reducedMotion = false,
 }: ShowroomCameraRigProps) {
-  const { camera } = useThree();
+  const { camera, size } = useThree();
   const smoothedProgressRef = useRef(0);
 
   const posA = useMemo(() => new THREE.Vector3(), []);
@@ -82,6 +84,13 @@ export function ShowroomCameraRig({
     }
 
     const s = smoothedProgressRef.current;
+    const aspect = size.width / Math.max(1, size.height);
+    const radiusScale =
+      size.width < 768
+        ? THREE.MathUtils.clamp(1.08 / Math.max(aspect, 0.56), 1.25, 1.65)
+        : size.width < 1024
+          ? 1.18
+          : 1;
 
     let activeStation: ShowroomPlatformId | null = null;
     let featureIdx = -1;
@@ -117,7 +126,12 @@ export function ShowroomCameraRig({
         // Approach from corridor front into viewing orbit (never past pz)
         const u = smooth01(local / 0.28);
         posA.set(0, 1.82, prevZ);
-        getOrbitPosition(platform, platform.features[0].orbitAngle, posB);
+        getOrbitPosition(
+          platform,
+          platform.features[0].orbitAngle,
+          radiusScale,
+          posB
+        );
         finalPos.copy(posA).lerp(posB, u);
 
         lookA.set(px * 0.25, 1.65, pz - 4);
@@ -143,12 +157,17 @@ export function ShowroomCameraRig({
           angle = THREE.MathUtils.lerp(a1, a2, smooth01((orbitT - 0.5) / 0.5));
         }
 
-        getOrbitPosition(platform, angle, finalPos);
+        getOrbitPosition(platform, angle, radiusScale, finalPos);
         finalLook.set(px, 1.28, pz);
       } else {
         // Resume forward into the main corridor toward the next station
         const u = smooth01((local - 0.84) / 0.16);
-        getOrbitPosition(platform, platform.features[2].orbitAngle, posA);
+        getOrbitPosition(
+          platform,
+          platform.features[2].orbitAngle,
+          radiusScale,
+          posA
+        );
         posB.set(0, 1.82, nextZ);
         finalPos.copy(posA).lerp(posB, u);
 

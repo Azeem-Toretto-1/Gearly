@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useGSAP } from "@gsap/react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import gsap from "gsap";
-import { Menu, X } from "lucide-react";
 import { useIntroSequence } from "@/components/animations/IntroSequenceProvider";
 import { useSmoothScroll } from "@/components/animations/SmoothScrollProvider";
 import { NAV_ITEMS } from "@/config/navigation";
@@ -31,9 +30,11 @@ export function Navbar() {
 
   const [activeId, setActiveId] = useState<string>("home");
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [isDrawerClosing, setIsDrawerClosing] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isHidden, setIsHidden] = useState(false);
   const isHiddenRef = useRef(false);
+  const mobileOpenRef = useRef(false);
   const entranceTlRef = useRef<gsap.core.Timeline | null>(null);
   const prefersReducedMotion = useReducedMotion();
   const { scrollTo } = useSmoothScroll();
@@ -70,7 +71,9 @@ export function Navbar() {
       const heroThreshold = heroEl
         ? Math.max(120, heroEl.offsetHeight * 0.45)
         : window.innerHeight * 0.45;
-      setNavbarHidden(y > heroThreshold);
+      if (!mobileOpenRef.current) {
+        setNavbarHidden(y > heroThreshold);
+      }
 
       const probeY = window.innerHeight * 0.45;
       let currentId = "home";
@@ -101,9 +104,17 @@ export function Navbar() {
     };
   }, []);
 
+  const setDrawerOpen = (next: boolean) => {
+    mobileOpenRef.current = next;
+    if (!next && mobileOpen) {
+      setIsDrawerClosing(true);
+    }
+    setMobileOpen(next);
+  };
+
   const handleNavClick = (id: string) => {
     setActiveId(id);
-    setMobileOpen(false);
+    setDrawerOpen(false);
     if (id === "home") {
       scrollTo(0);
       return;
@@ -275,31 +286,83 @@ export function Navbar() {
             ))}
           </ul>
 
-          {/* Mobile Menu Trigger */}
+          {/* Mobile Menu Trigger with Smooth Hamburger <-> X Morph */}
           <button
             ref={mobileTriggerRef}
             type="button"
-            onClick={() => setMobileOpen((prev) => !prev)}
+            onClick={() => setDrawerOpen(!mobileOpen)}
             aria-expanded={mobileOpen}
             aria-controls="gearly-mobile-menu"
             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/[0.1] bg-[#111319] text-[#F5F5F5] opacity-0 transition-colors hover:border-[#C6FF3D]/50 hover:text-[#C6FF3D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6FF3D] md:hidden"
+            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/[0.1] bg-[#111319] text-[#F5F5F5] opacity-0 transition-colors hover:border-[#C6FF3D]/50 hover:text-[#C6FF3D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6FF3D] md:hidden"
           >
-            {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            <span aria-hidden="true" className="relative h-4 w-4">
+              <motion.span
+                initial={false}
+                animate={
+                  mobileOpen
+                    ? { top: "7px", rotate: 45 }
+                    : { top: "2px", rotate: 0 }
+                }
+                transition={{
+                  duration: prefersReducedMotion ? 0 : 0.28,
+                  ease: [0.16, 1, 0.3, 1],
+                }}
+                className="absolute left-0 h-[1.5px] w-4 rounded-full bg-current"
+              />
+              <motion.span
+                initial={false}
+                animate={
+                  mobileOpen
+                    ? { opacity: 0, scaleX: 0 }
+                    : { opacity: 1, scaleX: 1 }
+                }
+                transition={{
+                  duration: prefersReducedMotion ? 0 : 0.2,
+                  ease: [0.16, 1, 0.3, 1],
+                }}
+                style={{ top: "7px" }}
+                className="absolute left-0 h-[1.5px] w-4 rounded-full bg-current"
+              />
+              <motion.span
+                initial={false}
+                animate={
+                  mobileOpen
+                    ? { top: "7px", rotate: -45 }
+                    : { top: "12px", rotate: 0 }
+                }
+                transition={{
+                  duration: prefersReducedMotion ? 0 : 0.28,
+                  ease: [0.16, 1, 0.3, 1],
+                }}
+                className="absolute left-0 h-[1.5px] w-4 rounded-full bg-current"
+              />
+            </span>
           </button>
         </nav>
       </div>
 
       {/* Mobile Navigation Drawer */}
-      <AnimatePresence>
+      <AnimatePresence
+        onExitComplete={() => {
+          setIsDrawerClosing(false);
+        }}
+      >
         {mobileOpen && (
           <motion.div
             id="gearly-mobile-menu"
-            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: -12 }}
+            initial={
+              prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: -16 }
+            }
             animate={{ opacity: 1, y: 0 }}
-            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -12 }}
-            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            className="pointer-events-auto fixed inset-x-0 top-20 bottom-0 z-40 flex flex-col justify-between bg-[#08090D]/95 px-6 py-8 backdrop-blur-xl md:hidden"
+            exit={
+              prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -16 }
+            }
+            transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+            className={cn(
+              "fixed inset-x-0 top-20 bottom-0 z-40 flex flex-col justify-between bg-[#08090D]/95 px-6 py-8 backdrop-blur-xl md:hidden",
+              isDrawerClosing ? "pointer-events-none" : "pointer-events-auto"
+            )}
           >
             <ul className="flex flex-col gap-2">
               {NAV_ITEMS.map((item, idx) => {
@@ -311,9 +374,12 @@ export function Navbar() {
                       prefersReducedMotion ? false : { opacity: 0, x: -16 }
                     }
                     animate={{ opacity: 1, x: 0 }}
+                    exit={
+                      prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: -12 }
+                    }
                     transition={{
-                      duration: 0.3,
-                      delay: prefersReducedMotion ? 0 : idx * 0.04,
+                      duration: 0.28,
+                      delay: prefersReducedMotion ? 0 : idx * 0.035,
                       ease: [0.16, 1, 0.3, 1],
                     }}
                   >

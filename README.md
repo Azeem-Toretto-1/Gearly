@@ -9,11 +9,11 @@
 <h3 align="center">GEAR UP. GAME ON.</h3>
 
 <p align="center">
-  <strong>Beyond Traditional E-Commerce. Into Immersive 3D Experiences.</strong>
+  <strong>Beyond Traditional Showcases. Into an Interactive 3D Gaming Showroom.</strong>
 </p>
 
 <p align="center">
-  A cinematic 3D gaming showroom built to bring gaming products to life through interactive models, immersive environments, and scroll-driven storytelling.
+  A continuous, scroll-driven 3D luxury gaming showroom built with Next.js, React Three Fiber, GSAP, and Lenis — combining architectural storytelling, interactive hardware inspection, and Web Audio atmosphere.
 </p>
 
 <br />
@@ -28,25 +28,26 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Next.js-Framework-black?style=flat-square&logo=next.js" />
-  <img src="https://img.shields.io/badge/React-UI-61DAFB?style=flat-square&logo=react" />
-  <img src="https://img.shields.io/badge/TypeScript-Language-3178C6?style=flat-square&logo=typescript&logoColor=white" />
-  <img src="https://img.shields.io/badge/Three.js-3D_Engine-black?style=flat-square&logo=threedotjs" />
-  <img src="https://img.shields.io/badge/GSAP-Animation-88CE02?style=flat-square&logo=greensock&logoColor=black" />
-  <img src="https://img.shields.io/badge/Tailwind_CSS-Styling-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" />
+  <img src="https://img.shields.io/badge/Next.js-16.5-black?style=flat-square&logo=next.js" alt="Next.js" />
+  <img src="https://img.shields.io/badge/React-19.3-61DAFB?style=flat-square&logo=react" alt="React" />
+  <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Three.js-0.188-black?style=flat-square&logo=threedotjs" alt="Three.js" />
+  <img src="https://img.shields.io/badge/GSAP-3.15-88CE02?style=flat-square&logo=greensock&logoColor=black" alt="GSAP" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-4.3-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
 </p>
 
 ---
 
 ## 🌌 About The Project
 
-**GEARLY** is a modern, immersive gaming showroom that reimagines how users discover and explore gaming products online.
+**GEARLY** reimagines how gaming hardware is presented on the web by transforming the entire homepage into one continuous, single-canvas 3D luxury showroom.
 
-Traditional product websites often rely on static layouts, product grids, and conventional browsing experiences. GEARLY takes a different approach by transforming the entire website into a cinematic virtual gaming store.
+Instead of static product grids, visitors experience a choreographed architectural journey:
 
-Visitors are welcomed into a carefully designed showroom where gaming products are presented on individual display platforms, supported by interactive 3D models, cinematic camera choreography, and smooth scroll-driven transitions.
-
-This project combines **creative frontend development, real-time 3D rendering, animation engineering, and performance optimization** to create a more engaging digital product experience.
+1. **Staged Opening Sequence** — The floating pill Navbar expands first, followed by a WebGL2 `LightRays` atmosphere, the centered Hero reveal, and a smooth `"WELCOME TO GEARLY"` transition as the 3D showroom emerges behind it.
+2. **Animated Glass Entrance** — Scrolling guides the camera toward the glass facade while hinge-pivoted double glass doors swing open automatically.
+3. **Six Hardware Stations** — The camera glides smoothly through a dark obsidian gallery (complete with reception, lounge, wall art, and lighting), pausing to orbit **Gaming PC**, **PlayStation 5**, **Gaming Keyboard**, **Gaming Mouse**, **Xbox & PlayStation**, and **Xbox Controller** with animated 3D feature callouts and drag-to-inspect controls.
+4. **Cinematic Conclusion** — The journey ends at a monolithic `GEARLY` wordmark wall, transitioning into an interactive radial-glow brand wordmark and responsive footer.
 
 <p align="center">
   <strong>Not just a website. An experience.</strong>
@@ -68,11 +69,11 @@ This project combines **creative frontend development, real-time 3D rendering, a
 
 ## 📸 Project Showcase
 
-A visual walkthrough of the GEARLY experience.
+A visual walkthrough of the GEARLY showroom experience.
 
 ### 01 — 🏠 Hero Experience
 
-The first impression: immersive visuals, cinematic lighting, and a bold introduction to the GEARLY identity.
+Staged opening sequence with floating pill navigation, WebGL2 `LightRays`, and `Oxanium` + `Corinthia` + `Inter` typography.
 
 <p align="center">
   <img src="./Screenshots/Hero.png" width="100%" alt="GEARLY Hero Experience" />
@@ -80,7 +81,7 @@ The first impression: immersive visuals, cinematic lighting, and a bold introduc
 
 ### 02 — ✨ Welcome & Entrance
 
-A cinematic transition into the virtual showroom, featuring the welcome experience and animated glass entrance.
+Centered `"WELCOME TO GEARLY"` reveal as the showroom emerges behind it, leading into the hinge-animated double glass doors.
 
 <p align="center">
   <img src="./Screenshots/Welcome%20%26%20Entrance.png" width="100%" alt="Welcome and Showroom Entrance" />
@@ -88,7 +89,7 @@ A cinematic transition into the virtual showroom, featuring the welcome experien
 
 ### 03 — 🏬 The Showroom
 
-Explore the virtual gaming environment, designed around a premium retail showroom concept.
+Dark obsidian architectural gallery outfitted with a functional reception desk, lounge area, wall art, and restrained cyan/lime accents.
 
 <p align="center">
   <img src="./Screenshots/Showroom.png" width="100%" alt="GEARLY 3D Showroom" />
@@ -96,7 +97,7 @@ Explore the virtual gaming environment, designed around a premium retail showroo
 
 ### 04 — 🎮 Product Showcase
 
-Gaming products presented through dedicated 3D display scenes, bringing product exploration beyond traditional layouts.
+Six dedicated hardware platforms featuring forward-facing camera orbits, animated 3D connector callouts, and mouse drag-to-inspect rotation.
 
 <p align="center">
   <img src="./Screenshots/Product%20Showcase.png" width="100%" alt="GEARLY Product Showcase" />
@@ -104,7 +105,7 @@ Gaming products presented through dedicated 3D display scenes, bringing product 
 
 ### 05 — 🌌 GEARLY Ending
 
-The cinematic conclusion of the showroom journey, bringing the visual identity and experience together.
+Monolithic `GEARLY` wordmark wall leading into the cursor-reactive radial wordmark and footer.
 
 <p align="center">
   <img src="./Screenshots/Gealry%20Ending.png" width="100%" alt="GEARLY Cinematic Ending" />
@@ -112,7 +113,7 @@ The cinematic conclusion of the showroom journey, bringing the visual identity a
 
 ### 06 — 📱 Responsive Experience
 
-A responsive interface designed to deliver the GEARLY experience across different screen sizes.
+Adaptive camera framing, scaled 3D feature callout cards, and animated mobile navigation drawer across phone, tablet, and desktop viewports.
 
 <p align="center">
   <img src="./Screenshots/Responsive%20Experience.png" width="100%" alt="GEARLY Responsive Experience" />
@@ -124,141 +125,93 @@ A responsive interface designed to deliver the GEARLY experience across differen
 
 | Feature | Description |
 |---|---|
-| 🏬 Cinematic 3D Showroom | A virtual gaming store environment with a continuous visual journey. |
-| 🎮 Interactive 3D Products | Explore and interact with detailed gaming product models. |
-| 🎥 Scroll-Driven Camera | Camera movement choreographed around the user's scroll position. |
-| 🚪 Animated Glass Entrance | A dynamic entrance sequence that welcomes visitors into the showroom. |
-| 🖥️ Individual Product Platforms | Dedicated display platforms for each featured gaming product. |
-| 🔄 3D Model Interaction | Mouse-driven product inspection and rotation. |
-| ✨ Immersive Animations | Smooth transitions and carefully integrated visual effects. |
-| ⚡ Performance Optimization | Optimized 3D assets, progressive loading, and rendering improvements. |
-| 📱 Responsive Experience | Adaptable layouts and interactions for different devices. |
+| 🏬 **Continuous 3D Showroom** | Single-canvas dark obsidian architectural gallery with reception, lounge, wall art, and `GEARLY` wordmark wall. |
+| 🚪 **Animated Glass Entrance** | Runtime hinge-pivoted double glass doors that swing open smoothly as the scroll camera approaches `z = 0`. |
+| 🎥 **Scroll-Driven Camera Rig** | Lenis + GSAP `ScrollTrigger` synchronized `useFrame` camera choreography with controlled orbits at each station. |
+| 🔍 **3D Feature Callouts & Drag** | Sequential animated `<Line>` + `<Html>` feature callouts and damped pointer drag-to-rotate inspection on every product. |
+| 🎧 **Ambient Sound Experience** | Opt-in Web Audio API ambient soundscape (OFF by default) with smooth gain fades and automatic tab-visibility pause/resume. |
+| 🖱️ **Custom GPU Cursor** | `requestAnimationFrame`-driven custom cursor with interactive expansion, `DRAG` mode on 3D targets, and automatic mobile disablement. |
+| 🍔 **Animated Navigation** | Scroll-aware floating pill Navbar with 3D letter-swap hover effects and smooth hamburger-to-`X` mobile drawer transitions. |
+| ⚡ **Performance Engineered** | Draco + WebP GLB compression (`28.87 MB → 1.51 MB`), progressive station preloading, Z-distance culling, and offscreen frameloop pausing. |
+| 📱 **Responsive Engineering** | Aspect-aware camera orbit scaling and compact mobile callout framing across desktop, tablet, and narrow mobile screens. |
+
+---
 
 ## 🛠️ Technology Stack
 
-GEARLY uses a modern frontend and real-time 3D development stack.
+### Core Framework
 
-### Frontend Development
-
-| Technology | Implementation |
+| Technology | Role |
 |---|---|
-| Next.js | Application framework and project architecture |
-| React | Component-based UI development |
-| TypeScript | Type-safe application development |
-| Tailwind CSS | Responsive styling and UI design |
+| **Next.js 16.5 (App Router + Turbopack)** | Application framework, static optimization, metadata, `sitemap.xml`, and `robots.txt` |
+| **React 19.3** | Component architecture and concurrent rendering |
+| **TypeScript 5** | Strict static typing across 3D rigs, configs, and UI |
+| **Tailwind CSS 4.3** | Design tokens (`#08090D`, `#111319`, `#191C24`, `#C6FF3D`, `#79DCE8`) and responsive styling |
 
-### 3D & Animation
+### 3D, Audio & Animation
 
-| Technology | Implementation |
+| Technology | Role |
 |---|---|
-| Three.js | Real-time 3D graphics |
-| React Three Fiber | Declarative 3D scenes with React |
-| React Three Drei | 3D helpers and utilities |
-| GSAP | Scroll-driven animations and cinematic transitions |
-| Framer Motion | Interface animations |
-| Lenis | Smooth scrolling |
-
-### Supporting Tools
-
-| Tool | Purpose |
-|---|---|
-| Lucide React | Interface icons |
-| glTF / GLB | 3D model assets |
-| Git & GitHub | Version control and source management |
-| Netlify | Website deployment |
+| **Three.js 0.188 & React Three Fiber 9.8** | Single shared WebGL `<Canvas>` and declarative 3D scene graph |
+| **@react-three/drei 10.7** | `useGLTF` preloading, procedural `Environment` / `Lightformer`, `Line`, `Html`, and `Text` |
+| **GSAP 3.15 & @gsap/react** | ScrollTrigger choreography, Navbar entrance/reverse timelines, and radial wordmark tracking |
+| **Framer Motion 15** | Mobile drawer open/close transitions, hamburger-to-`X` morph, and HUD reveals |
+| **Lenis 1.3** | Smooth scrolling synchronized with GSAP's ticker |
+| **Web Audio API** | Synthesized ambient showroom soundscape with zero external audio bundle weight |
+| **Lucide React** | Crisp SVG iconography |
 
 ---
 
 ## ⚙️ Technical Highlights
 
-GEARLY is not only a visual experiment; it also explores practical engineering challenges involved in building interactive 3D websites.
-
-### 🎥 Scroll-Based 3D Experience
-
-The showroom camera follows a choreographed path controlled by scroll progress, connecting different product presentation scenes into one continuous experience.
-
-### 🧩 Component-Based Architecture
-
-Reusable React components help organize the showroom environment, product platforms, entrance, camera rig, and interface overlays.
-
-### ⚡ 3D Asset Optimization
-
-GLB models are optimized to reduce asset sizes and improve loading efficiency while preserving their essential visual structure.
-
-### 🎮 Interactive Model Controls
-
-Product models support direct mouse interaction, allowing visitors to inspect them from different angles.
-
-### 📱 Responsive UI Engineering
-
-The interface is designed to adapt to different viewport sizes while maintaining a consistent visual experience.
+- **Single Shared WebGL `<Canvas>`**: Eliminates multi-context GPU overhead by rendering the exterior, double-door entrance, architectural interior, and all six product stations inside one persistent R3F scene, pausing `frameloop` when scrolled to the footer.
+- **GLB Asset Pipeline (`gltf-transform`)**: Compressed six core `.glb` assets with Draco geometry and WebP textures (reducing `28.87 MB` down to `1.51 MB`, ~`94.8%` reduction) while preserving mesh separation for the double-door hinges and converting opaque PC glass into smoked tempered glass at runtime.
+- **Zero-Re-render Frame Loop**: Camera interpolation, door swing angles, drag damping, and Z-distance culling (`38m`) run directly via refs inside `useFrame`, avoiding React state churn during scrolling.
+- **Accessibility & Reduced Motion**: Honors `prefers-reduced-motion` across Lenis, GSAP, Framer Motion, WebGL2 `LightRays`, `CustomCursor`, and `AmbientSoundToggle`, with keyboard focus rings and semantic landmarks.
 
 ---
 
 ## 💻 Run Locally
 
-Want to explore the project or experiment with the code?
-
 ### Prerequisites
 
-- Node.js
-- npm
-- Git
+- **Node.js** 18+
+- **npm**
+- **Git**
 
 ### Installation
 
-**1. Clone the repository**
-
 ```bash
+# 1. Clone the repository
 git clone https://github.com/Azeem-Toretto-1/Gearly.git
-```
 
-**2. Navigate into the project**
-
-```bash
+# 2. Navigate into the project
 cd Gearly
-```
 
-**3. Install dependencies**
-
-```bash
+# 3. Install dependencies
 npm install
-```
 
-**4. Start the development server**
-
-```bash
+# 4. Start the development server
 npm run dev
 ```
 
-**5. Visit the application**
+Open `http://localhost:3000` in your browser.
 
-```text
-http://localhost:3000
+For a local production build:
+
+```bash
+npm run build
+npm run start
 ```
 
 ---
 
 ## 🎯 What This Project Demonstrates
 
-GEARLY represents practical exploration and development across several areas of modern web engineering:
-
-- ⚛️ Building reusable interfaces with React and TypeScript.
-- 🌐 Developing modern web applications using Next.js.
-- 🎮 Integrating real-time 3D experiences into web applications.
-- 🎥 Creating scroll-driven animations and camera choreography.
-- 🧩 Working with 3D models and GLB asset pipelines.
-- ⚡ Improving loading efficiency and rendering performance.
-- 📱 Designing responsive and interactive user experiences.
-- 🛠️ Structuring and maintaining a multi-component frontend project.
-
-## 🔮 Project Vision
-
-The vision behind GEARLY is to explore how modern web technologies can make digital product experiences more interactive, expressive, and memorable.
-
-By combining 3D environments, animation, and frontend engineering, this project moves beyond conventional website presentation and experiments with a more immersive approach to online product discovery.
-
-**The journey doesn't stop at building interfaces. It's about creating experiences.**
+- **3D Web Architecture**: Building and optimizing a multi-station React Three Fiber showroom without multi-canvas bottlenecks.
+- **Animation Engineering**: Coordinating Lenis smooth scroll, GSAP `ScrollTrigger`, Framer Motion HUDs, and `useFrame` 3D rigs in a single cohesive timeline.
+- **Performance Optimization**: Applying Draco + WebP GLB compression, progressive model preloading, GPU texture warm-up, and offscreen culling.
+- **UI/UX Craft**: Designing a restrained dark-obsidian interface with responsive 3D callouts, custom cursor states, and opt-in Web Audio atmosphere.
 
 ---
 
@@ -269,7 +222,7 @@ By combining 3D environments, animation, and frontend engineering, this project 
   <br />
   Frontend Developer | Creative Web Developer
   <br /><br />
-  Passionate about building modern web experiences, interactive interfaces, and creative projects using emerging web technologies.
+  Passionate about building modern web experiences, interactive interfaces, and creative 3D projects.
 </p>
 
 <p align="center">
@@ -284,10 +237,6 @@ By combining 3D environments, animation, and frontend engineering, this project 
 ---
 
 <h3 align="center">🎮 GEARLY — GEAR UP. GAME ON.</h3>
-
-<p align="center">
-  Designed with creativity. Developed with passion. Powered by technology.
-</p>
 
 <p align="center">
   ⭐ If you like this project, consider giving the repository a star!
