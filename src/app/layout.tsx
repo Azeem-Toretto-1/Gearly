@@ -3,6 +3,7 @@ import { Geist_Mono, Inter, Oxanium } from "next/font/google";
 import { IntroSequenceProvider } from "@/components/animations/IntroSequenceProvider";
 import { SmoothScrollProvider } from "@/components/animations/SmoothScrollProvider";
 import { AmbientSoundToggle } from "@/components/audio/AmbientSoundToggle";
+import { GearlyPreloader } from "@/components/layout/GearlyPreloader";
 import { Navbar } from "@/components/layout/Navbar";
 import { CustomCursor } from "@/components/ui/CustomCursor";
 import { SITE_CONFIG, SITE_URL } from "@/lib/siteConfig";
@@ -102,6 +103,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <CustomCursor />
         <SmoothScrollProvider>
           <IntroSequenceProvider>
+            <GearlyPreloader />
             <Navbar />
             {children}
             <AmbientSoundToggle />

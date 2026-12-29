@@ -38,7 +38,7 @@ export function Navbar() {
   const entranceTlRef = useRef<gsap.core.Timeline | null>(null);
   const prefersReducedMotion = useReducedMotion();
   const { scrollTo } = useSmoothScroll();
-  const { markNavbarComplete } = useIntroSequence();
+  const { isPreloaderComplete, markNavbarComplete } = useIntroSequence();
 
   useEffect(() => {
     const sectionIds = ["home", ...NAV_ITEMS.map((item) => item.id)];
@@ -124,6 +124,8 @@ export function Navbar() {
 
   useGSAP(
     () => {
+      if (!isPreloaderComplete) return;
+
       const logo = logoRef.current;
       const pillBackdrop = pillBackdropRef.current;
       const navItems = navListRef.current?.querySelectorAll("li");
@@ -216,7 +218,10 @@ export function Navbar() {
         );
       }
     },
-    { scope: headerRef, dependencies: [prefersReducedMotion, markNavbarComplete] }
+    {
+      scope: headerRef,
+      dependencies: [isPreloaderComplete, prefersReducedMotion, markNavbarComplete],
+    }
   );
 
   return (
