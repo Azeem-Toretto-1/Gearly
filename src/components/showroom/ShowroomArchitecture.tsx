@@ -17,6 +17,8 @@ interface ShowroomPropProps {
   rotation?: [number, number, number];
   /** Target largest dimension in meters */
   targetSize: number;
+  /** Optional wall-art optimization: double-sided artwork, computed normals, clear glass */
+  isWallArt?: boolean;
 }
 
 const ShowroomProp = memo(function ShowroomProp({
@@ -24,11 +26,42 @@ const ShowroomProp = memo(function ShowroomProp({
   position,
   rotation = [0, 0, 0],
   targetSize,
+  isWallArt = false,
 }: ShowroomPropProps) {
   const { scene } = useGLTF(url);
 
   const { cloned, scale, offset } = useMemo(() => {
     const c = scene.clone(true);
+
+    if (isWallArt) {
+      c.traverse((obj) => {
+        if (!(obj instanceof THREE.Mesh)) return;
+        if (obj.geometry && !obj.geometry.attributes.normal) {
+          obj.geometry.computeVertexNormals();
+        }
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        const nextMats = mats.map((m) => {
+          if (!(m instanceof THREE.MeshStandardMaterial)) return m;
+          const cloneMat = m.clone();
+          cloneMat.side = THREE.DoubleSide;
+          // Reduce murky glass tint (mat24/mat25) so actual artwork colours remain vivid
+          if (cloneMat.transparent && cloneMat.opacity <= 0.5) {
+            cloneMat.opacity = 0.08;
+            cloneMat.depthWrite = false;
+          } else {
+            // Subtle self-lit balance so wall art reads clearly on dark obsidian gallery walls
+            cloneMat.emissive.copy(cloneMat.color);
+            cloneMat.emissiveIntensity = 0.38;
+            cloneMat.roughness = 0.6;
+            cloneMat.metalness = 0.05;
+          }
+          cloneMat.needsUpdate = true;
+          return cloneMat;
+        });
+        obj.material = Array.isArray(obj.material) ? nextMats : nextMats[0];
+      });
+    }
+
     // Apply rotation to a temporary wrapper so Box3 computes post-rotation floor bounds
     const wrapper = new THREE.Group();
     wrapper.rotation.set(rotation[0], rotation[1], rotation[2]);
@@ -53,7 +86,7 @@ const ShowroomProp = memo(function ShowroomProp({
         number,
       ],
     };
-  }, [scene, targetSize, rotation]);
+  }, [scene, targetSize, rotation, isWallArt]);
 
   return (
     <group position={position}>
@@ -64,6 +97,9 @@ const ShowroomProp = memo(function ShowroomProp({
   );
 });
 
+// Note: Wall Art 01–06 GLBs have their artwork planes facing local -Z.
+// Left wall (x = -6.08) uses Y rotation -PI/2 so local -Z faces +X (into showroom).
+// Right wall (x = +6.08) uses Y rotation +PI/2 so local -Z faces -X (into showroom).
 const GALLERY_PAINTINGS: Array<{
   url: string;
   position: [number, number, number];
@@ -71,40 +107,40 @@ const GALLERY_PAINTINGS: Array<{
   targetSize: number;
 }> = [
   {
+    url: SHOWROOM_PROP_ASSETS.wallArt01,
+    position: [-6.08, 1.15, -17],
+    rotation: [0, -Math.PI / 2, 0],
+    targetSize: 2.4,
+  },
+  {
     url: SHOWROOM_PROP_ASSETS.wallArt02,
-    position: [-6.12, 1.45, -16],
+    position: [6.08, 1.15, -29],
     rotation: [0, Math.PI / 2, 0],
-    targetSize: 2.2,
+    targetSize: 2.4,
   },
   {
     url: SHOWROOM_PROP_ASSETS.wallArt03,
-    position: [6.12, 1.45, -28],
+    position: [-6.08, 1.15, -41],
     rotation: [0, -Math.PI / 2, 0],
-    targetSize: 2.2,
+    targetSize: 2.4,
+  },
+  {
+    url: SHOWROOM_PROP_ASSETS.wallArt04,
+    position: [6.08, 1.15, -53],
+    rotation: [0, Math.PI / 2, 0],
+    targetSize: 2.4,
   },
   {
     url: SHOWROOM_PROP_ASSETS.wallArt05,
-    position: [-6.12, 1.45, -40],
-    rotation: [0, Math.PI / 2, 0],
-    targetSize: 2.2,
+    position: [-6.08, 1.15, -65],
+    rotation: [0, -Math.PI / 2, 0],
+    targetSize: 2.4,
   },
   {
     url: SHOWROOM_PROP_ASSETS.wallArt06,
-    position: [6.12, 1.45, -52],
-    rotation: [0, -Math.PI / 2, 0],
-    targetSize: 2.2,
-  },
-  {
-    url: SHOWROOM_PROP_ASSETS.wallArt06a,
-    position: [-6.12, 1.45, -64],
+    position: [6.08, 1.15, -77],
     rotation: [0, Math.PI / 2, 0],
-    targetSize: 2.2,
-  },
-  {
-    url: SHOWROOM_PROP_ASSETS.wallArt02,
-    position: [6.12, 1.45, -76],
-    rotation: [0, -Math.PI / 2, 0],
-    targetSize: 2.2,
+    targetSize: 2.4,
   },
 ];
 
@@ -537,6 +573,7 @@ export const ShowroomArchitecture = memo(function ShowroomArchitecture({
             position={art.position}
             rotation={art.rotation}
             targetSize={art.targetSize}
+            isWallArt
           />
         ))}
       </Suspense>
