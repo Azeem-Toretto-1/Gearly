@@ -32,6 +32,9 @@ export function Navbar() {
   const [activeId, setActiveId] = useState<string>("home");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isHidden, setIsHidden] = useState(false);
+  const isHiddenRef = useRef(false);
+  const entranceTlRef = useRef<gsap.core.Timeline | null>(null);
   const prefersReducedMotion = useReducedMotion();
   const { scrollTo } = useSmoothScroll();
   const { markNavbarComplete } = useIntroSequence();
@@ -44,10 +47,30 @@ export function Navbar() {
 
     let rafId = 0;
 
+    const setNavbarHidden = (next: boolean) => {
+      if (isHiddenRef.current === next) return;
+      isHiddenRef.current = next;
+      setIsHidden(next);
+      const tl = entranceTlRef.current;
+      if (!tl) return;
+      if (next) {
+        tl.timeScale(1.45).reverse();
+      } else {
+        tl.timeScale(1.2).play();
+      }
+    };
+
     const updateActive = () => {
       rafId = 0;
-      const scrolled = window.scrollY > 24;
+      const y = window.scrollY;
+      const scrolled = y > 24;
       setIsScrolled((prev) => (prev === scrolled ? prev : scrolled));
+
+      const heroEl = elements.find((e) => e.id === "home")?.el;
+      const heroThreshold = heroEl
+        ? Math.max(120, heroEl.offsetHeight * 0.45)
+        : window.innerHeight * 0.45;
+      setNavbarHidden(y > heroThreshold);
 
       const probeY = window.innerHeight * 0.45;
       let currentId = "home";
@@ -113,6 +136,7 @@ export function Navbar() {
       const tl = gsap.timeline({
         onComplete: markNavbarComplete,
       });
+      entranceTlRef.current = tl;
 
       // Part 1: Logo reveals at the header's top position (never vertical center)
       tl.fromTo(
@@ -189,7 +213,12 @@ export function Navbar() {
       ref={headerRef}
       className="pointer-events-none fixed top-0 right-0 left-0 z-50 px-4 pt-4 sm:px-6 sm:pt-5"
     >
-      <div className="pointer-events-auto relative mx-auto flex h-14 w-full max-w-[1120px] items-center justify-between px-5 sm:h-[60px] sm:px-7">
+      <div
+        className={cn(
+          "relative mx-auto flex h-14 w-full max-w-[1120px] items-center justify-between px-5 sm:h-[60px] sm:px-7",
+          isHidden && !mobileOpen ? "pointer-events-none" : "pointer-events-auto"
+        )}
+      >
         {/* Pill Glassmorphism Backdrop Layer */}
         <div
           ref={pillBackdropRef}

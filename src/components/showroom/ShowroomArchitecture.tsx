@@ -1,0 +1,547 @@
+"use client";
+
+import { memo, Suspense, useEffect, useMemo, useRef } from "react";
+import { Text, useGLTF } from "@react-three/drei";
+import * as THREE from "three";
+import {
+  SHOWROOM_COLORS,
+  SHOWROOM_LAYOUT,
+  SHOWROOM_PROP_ASSETS,
+} from "@/config/showroom";
+
+interface ShowroomPropProps {
+  url: string;
+  position: [number, number, number];
+  rotation?: [number, number, number];
+  /** Target largest dimension in meters */
+  targetSize: number;
+}
+
+const ShowroomProp = memo(function ShowroomProp({
+  url,
+  position,
+  rotation = [0, 0, 0],
+  targetSize,
+}: ShowroomPropProps) {
+  const { scene } = useGLTF(url);
+
+  const { cloned, scale, offset } = useMemo(() => {
+    const c = scene.clone(true);
+    // Apply rotation to a temporary wrapper so Box3 computes post-rotation floor bounds
+    const wrapper = new THREE.Group();
+    wrapper.rotation.set(rotation[0], rotation[1], rotation[2]);
+    wrapper.add(c);
+    wrapper.updateMatrixWorld(true);
+
+    const box = new THREE.Box3().setFromObject(wrapper);
+    const size = new THREE.Vector3();
+    const center = new THREE.Vector3();
+    box.getSize(size);
+    box.getCenter(center);
+
+    const maxDim = Math.max(size.x, size.y, size.z) || 1;
+    const s = targetSize / maxDim;
+
+    return {
+      cloned: c,
+      scale: s,
+      offset: [-center.x * s, -box.min.y * s, -center.z * s] as [
+        number,
+        number,
+        number,
+      ],
+    };
+  }, [scene, targetSize, rotation]);
+
+  return (
+    <group position={position}>
+      <group position={offset} scale={scale} rotation={rotation}>
+        <primitive object={cloned} />
+      </group>
+    </group>
+  );
+});
+
+const GALLERY_PAINTINGS: Array<{
+  url: string;
+  position: [number, number, number];
+  rotation: [number, number, number];
+  targetSize: number;
+}> = [
+  {
+    url: SHOWROOM_PROP_ASSETS.wallArt02,
+    position: [-6.12, 1.45, -16],
+    rotation: [0, Math.PI / 2, 0],
+    targetSize: 2.2,
+  },
+  {
+    url: SHOWROOM_PROP_ASSETS.wallArt03,
+    position: [6.12, 1.45, -28],
+    rotation: [0, -Math.PI / 2, 0],
+    targetSize: 2.2,
+  },
+  {
+    url: SHOWROOM_PROP_ASSETS.wallArt05,
+    position: [-6.12, 1.45, -40],
+    rotation: [0, Math.PI / 2, 0],
+    targetSize: 2.2,
+  },
+  {
+    url: SHOWROOM_PROP_ASSETS.wallArt06,
+    position: [6.12, 1.45, -52],
+    rotation: [0, -Math.PI / 2, 0],
+    targetSize: 2.2,
+  },
+  {
+    url: SHOWROOM_PROP_ASSETS.wallArt06a,
+    position: [-6.12, 1.45, -64],
+    rotation: [0, Math.PI / 2, 0],
+    targetSize: 2.2,
+  },
+  {
+    url: SHOWROOM_PROP_ASSETS.wallArt02,
+    position: [6.12, 1.45, -76],
+    rotation: [0, -Math.PI / 2, 0],
+    targetSize: 2.2,
+  },
+];
+
+/**
+ * Luxury dark architectural showroom interior:
+ * - Polished dark obsidian floor & angled wall alcoves
+ * - Functional reception desk (monitor, keyboard, mouse, phone, tissue box, calendar, chair, bin)
+ * - Lounge area (blue sofa, glass coffee table with laptop, rectangular rug)
+ * - Supplied Wall Art paintings, Ceiling Lights, Floor Lamps, Light Icosahedrons, Rugs, Bins & Plants
+ * - Final monolithic GEARLY wordmark wall
+ */
+export const ShowroomArchitecture = memo(function ShowroomArchitecture() {
+  const ribMeshRef = useRef<THREE.InstancedMesh>(null);
+  const lightStripRef = useRef<THREE.InstancedMesh>(null);
+
+  const {
+    corridorWidth,
+    corridorHeight,
+    floorLength,
+    floorCenterZ,
+    ribCount,
+    ribStartZ,
+    ribSpacingZ,
+    wordmarkWallZ,
+  } = SHOWROOM_LAYOUT;
+
+  const ribMatrices = useMemo(() => {
+    const dummy = new THREE.Object3D();
+    const list: THREE.Matrix4[] = [];
+    for (let i = 0; i < ribCount; i++) {
+      dummy.position.set(0, corridorHeight - 0.16, ribStartZ - i * ribSpacingZ);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      list.push(dummy.matrix.clone());
+    }
+    return list;
+  }, [corridorHeight, ribCount, ribSpacingZ, ribStartZ]);
+
+  const stripMatrices = useMemo(() => {
+    const dummy = new THREE.Object3D();
+    const list: THREE.Matrix4[] = [];
+    for (let i = 0; i < ribCount; i++) {
+      dummy.position.set(0, corridorHeight - 0.31, ribStartZ - i * ribSpacingZ);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      list.push(dummy.matrix.clone());
+    }
+    return list;
+  }, [corridorHeight, ribCount, ribSpacingZ, ribStartZ]);
+
+  useEffect(() => {
+    if (ribMeshRef.current) {
+      ribMatrices.forEach((m, idx) => ribMeshRef.current!.setMatrixAt(idx, m));
+      ribMeshRef.current.instanceMatrix.needsUpdate = true;
+    }
+    if (lightStripRef.current) {
+      stripMatrices.forEach((m, idx) =>
+        lightStripRef.current!.setMatrixAt(idx, m)
+      );
+      lightStripRef.current.instanceMatrix.needsUpdate = true;
+    }
+  }, [ribMatrices, stripMatrices]);
+
+  const halfW = corridorWidth / 2;
+
+  return (
+    <group name="showroom-architecture">
+      {/* Dark polished obsidian floor */}
+      <mesh
+        position={[0, 0, floorCenterZ]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        receiveShadow
+      >
+        <planeGeometry args={[corridorWidth + 10, floorLength]} />
+        <meshStandardMaterial
+          color={SHOWROOM_COLORS.obsidian}
+          roughness={0.2}
+          metalness={0.58}
+        />
+      </mesh>
+
+      {/* Restrained central corridor guide trim */}
+      <mesh position={[-1.45, 0.004, -44]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[0.02, 88]} />
+        <meshBasicMaterial
+          color={SHOWROOM_COLORS.cyan}
+          transparent
+          opacity={0.24}
+        />
+      </mesh>
+      <mesh position={[1.45, 0.004, -44]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[0.02, 88]} />
+        <meshBasicMaterial
+          color={SHOWROOM_COLORS.cyan}
+          transparent
+          opacity={0.24}
+        />
+      </mesh>
+
+      {/* Left & right gallery outer walls */}
+      <mesh position={[-halfW, corridorHeight / 2, -46]}>
+        <boxGeometry args={[0.28, corridorHeight, 94]} />
+        <meshStandardMaterial
+          color={SHOWROOM_COLORS.charcoal}
+          roughness={0.68}
+          metalness={0.25}
+        />
+      </mesh>
+      <mesh position={[halfW, corridorHeight / 2, -46]}>
+        <boxGeometry args={[0.28, corridorHeight, 94]} />
+        <meshStandardMaterial
+          color={SHOWROOM_COLORS.charcoal}
+          roughness={0.68}
+          metalness={0.25}
+        />
+      </mesh>
+
+      {/* Subtle angled architectural wall pilasters & indirect cove strips */}
+      {[-11, -23, -35, -47, -59, -71, -83].map((zPos, i) => (
+        <group key={`alcove-${zPos}`}>
+          <mesh
+            position={[-halfW + 0.35, corridorHeight / 2, zPos]}
+            rotation={[0, 0.16, 0]}
+          >
+            <boxGeometry args={[0.42, corridorHeight, 2.0]} />
+            <meshStandardMaterial
+              color={SHOWROOM_COLORS.surface}
+              roughness={0.5}
+              metalness={0.45}
+            />
+          </mesh>
+          <mesh
+            position={[halfW - 0.35, corridorHeight / 2, zPos]}
+            rotation={[0, -0.16, 0]}
+          >
+            <boxGeometry args={[0.42, corridorHeight, 2.0]} />
+            <meshStandardMaterial
+              color={SHOWROOM_COLORS.surface}
+              roughness={0.5}
+              metalness={0.45}
+            />
+          </mesh>
+          <mesh position={[-halfW + 0.18, corridorHeight / 2, zPos]}>
+            <boxGeometry args={[0.03, 3.6, 0.04]} />
+            <meshBasicMaterial
+              color={i % 2 === 0 ? SHOWROOM_COLORS.cyan : SHOWROOM_COLORS.lime}
+              transparent
+              opacity={0.45}
+            />
+          </mesh>
+          <mesh position={[halfW - 0.18, corridorHeight / 2, zPos]}>
+            <boxGeometry args={[0.03, 3.6, 0.04]} />
+            <meshBasicMaterial
+              color={i % 2 === 0 ? SHOWROOM_COLORS.cyan : SHOWROOM_COLORS.lime}
+              transparent
+              opacity={0.45}
+            />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Dark matte ceiling slab + central coffer recess */}
+      <mesh position={[0, corridorHeight, -46]} rotation={[Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[corridorWidth, 94]} />
+        <meshStandardMaterial
+          color={SHOWROOM_COLORS.obsidian}
+          roughness={0.85}
+          metalness={0.15}
+        />
+      </mesh>
+      <mesh position={[0, corridorHeight - 0.08, -46]}>
+        <boxGeometry args={[5.4, 0.16, 88]} />
+        <meshStandardMaterial
+          color={SHOWROOM_COLORS.charcoal}
+          roughness={0.6}
+          metalness={0.3}
+        />
+      </mesh>
+
+      {/* Instanced architectural ceiling ribs */}
+      <instancedMesh
+        ref={ribMeshRef}
+        args={[undefined, undefined, ribCount]}
+        frustumCulled={false}
+      >
+        <boxGeometry args={[corridorWidth - 0.3, 0.24, 0.38]} />
+        <meshStandardMaterial
+          color={SHOWROOM_COLORS.surface}
+          roughness={0.45}
+          metalness={0.5}
+        />
+      </instancedMesh>
+
+      {/* Instanced restrained electric-cyan ceiling light strips */}
+      <instancedMesh
+        ref={lightStripRef}
+        args={[undefined, undefined, ribCount]}
+        frustumCulled={false}
+      >
+        <boxGeometry args={[4.6, 0.03, 0.06]} />
+        <meshBasicMaterial color={SHOWROOM_COLORS.cyan} />
+      </instancedMesh>
+
+      {/* Reception, Lounge, Gallery Props & Wall Art */}
+      <Suspense fallback={null}>
+        {/* Left: Complete Functional Reception Desk */}
+        <group position={[-3.75, 0, -6.2]} rotation={[0, 0.38, 0]}>
+          <ShowroomProp
+            url={SHOWROOM_PROP_ASSETS.receptionDesk}
+            position={[0, 0, 0]}
+            targetSize={1.85}
+          />
+          <ShowroomProp
+            url={SHOWROOM_PROP_ASSETS.officeChair}
+            position={[0, 0, -0.82]}
+            targetSize={1.1}
+          />
+          <ShowroomProp
+            url={SHOWROOM_PROP_ASSETS.deskMonitor}
+            position={[0, 0.99, -0.18]}
+            targetSize={0.58}
+          />
+          <ShowroomProp
+            url={SHOWROOM_PROP_ASSETS.deskKeyboard}
+            position={[-0.06, 0.99, 0.18]}
+            targetSize={0.42}
+          />
+          <ShowroomProp
+            url={SHOWROOM_PROP_ASSETS.deskMouse}
+            position={[0.25, 0.99, 0.18]}
+            targetSize={0.12}
+          />
+          <ShowroomProp
+            url={SHOWROOM_PROP_ASSETS.deskPhone}
+            position={[-0.55, 0.99, 0.05]}
+            rotation={[0, 0.35, 0]}
+            targetSize={0.22}
+          />
+          <ShowroomProp
+            url={SHOWROOM_PROP_ASSETS.tissueBox}
+            position={[0.58, 0.99, 0.12]}
+            rotation={[0, -0.2, 0]}
+            targetSize={0.22}
+          />
+          <ShowroomProp
+            url={SHOWROOM_PROP_ASSETS.calendar}
+            position={[0.54, 0.99, -0.2]}
+            rotation={[0, -0.4, 0]}
+            targetSize={0.24}
+          />
+          <ShowroomProp
+            url={SHOWROOM_PROP_ASSETS.bins}
+            position={[-1.08, 0, 0.25]}
+            targetSize={0.48}
+          />
+          <ShowroomProp
+            url={SHOWROOM_PROP_ASSETS.rugRound}
+            position={[0, 0.012, -0.35]}
+            rotation={[-Math.PI / 2, 0, 0]}
+            targetSize={2.4}
+          />
+        </group>
+
+        {/* Right: Blue Sofa & Glass Table with Laptop + Rectangular Rug flat on floor */}
+        <ShowroomProp
+          url={SHOWROOM_PROP_ASSETS.loungeCouch}
+          position={[4.15, 0, -6.8]}
+          rotation={[0, -Math.PI / 2, 0]}
+          targetSize={2.3}
+        />
+        <ShowroomProp
+          url={SHOWROOM_PROP_ASSETS.coffeeTable}
+          position={[2.75, 0, -6.8]}
+          targetSize={1.15}
+        />
+        <ShowroomProp
+          url={SHOWROOM_PROP_ASSETS.tableLaptop}
+          position={[2.75, 0.58, -6.8]}
+          rotation={[0, -Math.PI / 2, 0]}
+          targetSize={0.5}
+        />
+        <ShowroomProp
+          url={SHOWROOM_PROP_ASSETS.rugRect}
+          position={[3.45, 0.012, -6.8]}
+          rotation={[-Math.PI / 2, 0, 0]}
+          targetSize={3.1}
+        />
+
+        {/* Ceiling Lights along Gallery Coffers */}
+        {[-7, -22, -37, -52, -67, -82].map((zPos) => (
+          <ShowroomProp
+            key={`clight-${zPos}`}
+            url={SHOWROOM_PROP_ASSETS.ceilingLight}
+            position={[0, corridorHeight - 0.52, zPos]}
+            targetSize={0.62}
+          />
+        ))}
+
+        {/* Floor Lamps, Light Icosahedrons & Deeper Bins */}
+        <ShowroomProp
+          url={SHOWROOM_PROP_ASSETS.lightFloor}
+          position={[-4.95, 0, -8.8]}
+          targetSize={1.75}
+        />
+        <ShowroomProp
+          url={SHOWROOM_PROP_ASSETS.lightFloor}
+          position={[4.95, 0, -20]}
+          targetSize={1.75}
+        />
+        <ShowroomProp
+          url={SHOWROOM_PROP_ASSETS.lightFloor}
+          position={[-4.95, 0, -56]}
+          targetSize={1.75}
+        />
+        <ShowroomProp
+          url={SHOWROOM_PROP_ASSETS.lightIcosahedron}
+          position={[4.95, 0, -10.2]}
+          targetSize={0.65}
+        />
+        <ShowroomProp
+          url={SHOWROOM_PROP_ASSETS.lightIcosahedron}
+          position={[-4.95, 0, -78]}
+          targetSize={0.65}
+        />
+        <ShowroomProp
+          url={SHOWROOM_PROP_ASSETS.bins}
+          position={[5.15, 0, -4.9]}
+          targetSize={0.48}
+        />
+        <ShowroomProp
+          url={SHOWROOM_PROP_ASSETS.rugRound}
+          position={[0, 0.015, -83.5]}
+          rotation={[-Math.PI / 2, 0, 0]}
+          targetSize={3.6}
+        />
+
+        {/* Plant Pots Distributed Naturally Throughout Entrance & Gallery */}
+        <ShowroomProp
+          url={SHOWROOM_PROP_ASSETS.plantTall}
+          position={[-5.2, 0, -4.4]}
+          targetSize={1.7}
+        />
+        <ShowroomProp
+          url={SHOWROOM_PROP_ASSETS.plantTall}
+          position={[5.2, 0, -4.4]}
+          targetSize={1.7}
+        />
+        <ShowroomProp
+          url={SHOWROOM_PROP_ASSETS.plantLow}
+          position={[5.1, 0, -9.2]}
+          targetSize={1.15}
+        />
+        <ShowroomProp
+          url={SHOWROOM_PROP_ASSETS.plantTall}
+          position={[-5.2, 0, -21]}
+          targetSize={1.65}
+        />
+        <ShowroomProp
+          url={SHOWROOM_PROP_ASSETS.plantLow}
+          position={[5.2, 0, -33]}
+          targetSize={1.15}
+        />
+        <ShowroomProp
+          url={SHOWROOM_PROP_ASSETS.plantTall}
+          position={[-5.2, 0, -45]}
+          targetSize={1.65}
+        />
+        <ShowroomProp
+          url={SHOWROOM_PROP_ASSETS.plantLow}
+          position={[5.2, 0, -57]}
+          targetSize={1.15}
+        />
+        <ShowroomProp
+          url={SHOWROOM_PROP_ASSETS.plantTall}
+          position={[-5.2, 0, -69]}
+          targetSize={1.65}
+        />
+        <ShowroomProp
+          url={SHOWROOM_PROP_ASSETS.plantTall}
+          position={[5.2, 0, -83]}
+          targetSize={1.7}
+        />
+
+        {/* Actual Wall Art Paintings from Supplied Assets */}
+        {GALLERY_PAINTINGS.map((art, i) => (
+          <ShowroomProp
+            key={`painting-${i}`}
+            url={art.url}
+            position={art.position}
+            rotation={art.rotation}
+            targetSize={art.targetSize}
+          />
+        ))}
+      </Suspense>
+
+      {/* Final monolithic GEARLY wordmark wall */}
+      <group position={[0, corridorHeight / 2, wordmarkWallZ]}>
+        <mesh>
+          <boxGeometry args={[corridorWidth, corridorHeight, 0.4]} />
+          <meshStandardMaterial
+            color={SHOWROOM_COLORS.charcoal}
+            roughness={0.55}
+            metalness={0.35}
+          />
+        </mesh>
+
+        <mesh position={[0, 0.15, 0.22]}>
+          <boxGeometry args={[7.8, 2.5, 0.04]} />
+          <meshStandardMaterial
+            color={SHOWROOM_COLORS.obsidian}
+            roughness={0.35}
+            metalness={0.7}
+          />
+        </mesh>
+
+        <Text
+          position={[0, 0.24, 0.28]}
+          fontSize={1.18}
+          letterSpacing={0.18}
+          color={SHOWROOM_COLORS.coolWhite}
+          anchorX="center"
+          anchorY="middle"
+        >
+          GEARLY
+        </Text>
+
+        <Text
+          position={[0, -0.58, 0.28]}
+          fontSize={0.18}
+          letterSpacing={0.28}
+          color={SHOWROOM_COLORS.lime}
+          anchorX="center"
+          anchorY="middle"
+        >
+          GEAR UP. GAME ON.
+        </Text>
+      </group>
+    </group>
+  );
+});

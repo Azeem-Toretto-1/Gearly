@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Footer } from "@/components/layout/Footer";
 import { FooterWordmark } from "@/components/layout/FooterWordmark";
-import { HomeShowcase } from "@/components/sections/HomeShowcase";
+import { ShowroomExperience } from "@/components/showroom/ShowroomExperience";
 import { SITE_CONFIG, SITE_URL } from "@/lib/siteConfig";
 
 export const metadata: Metadata = {
@@ -48,7 +48,7 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
-      <HomeShowcase />
+      <ShowroomExperience />
       <FooterWordmark />
       <Footer />
     </main>
