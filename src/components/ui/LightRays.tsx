@@ -19,6 +19,7 @@ export type RaysOrigin =
 export interface LightRaysProps {
   raysOrigin?: RaysOrigin;
   raysColor?: string;
+  rainbow?: boolean;
   raysSpeed?: number;
   lightSpread?: number;
   rayLength?: number;
@@ -76,6 +77,7 @@ uniform vec2 uSource;
 uniform vec2 uAim;
 uniform float uReach;
 uniform vec3 uColor;
+uniform float uRainbow;
 uniform float uSpread;
 uniform float uLength;
 uniform float uFade;
@@ -112,6 +114,26 @@ float valueNoise(vec2 p) {
 float shape(float strength, float width) {
   float edge = max(mix(0.5, 0.08, uSharpness), width);
   return mix(strength, smoothstep(0.62 - edge, 0.62 + edge, strength), uSharpness);
+}
+
+vec3 gearlyRainbow(float t) {
+  float p = fract(t);
+  vec3 c0 = vec3(1.00, 0.30, 0.35); // Red     #ff4d5a
+  vec3 c1 = vec3(1.00, 0.58, 0.18); // Orange  #ff942e
+  vec3 c2 = vec3(1.00, 0.85, 0.24); // Yellow  #ffd93d
+  vec3 c3 = vec3(0.22, 0.88, 0.48); // Green   #38e07b
+  vec3 c4 = vec3(0.23, 0.51, 0.96); // Blue    #3b82f6
+  vec3 c5 = vec3(0.39, 0.40, 0.95); // Indigo  #6366f1
+  vec3 c6 = vec3(0.66, 0.33, 0.97); // Violet  #a855f7
+
+  float s = p * 7.0;
+  if (s < 1.0) return mix(c0, c1, s);
+  if (s < 2.0) return mix(c1, c2, s - 1.0);
+  if (s < 3.0) return mix(c2, c3, s - 2.0);
+  if (s < 4.0) return mix(c3, c4, s - 3.0);
+  if (s < 5.0) return mix(c4, c5, s - 4.0);
+  if (s < 6.0) return mix(c5, c6, s - 5.0);
+  return mix(c6, c0, s - 6.0);
 }
 
 void main() {
@@ -184,7 +206,14 @@ void main() {
   float near = clamp(1.2 - distance / (uResolution.y / uScale), 0.0, 1.0);
   vec3 tint = mix(vec3(0.9), vec3(0.1, 0.3, 0.5) + near * vec3(0.8, 0.6, 0.5), uAtmosphere);
   float gray = dot(tint, vec3(0.299, 0.587, 0.114));
-  vec3 hue = max(mix(vec3(gray), tint, uSaturation), 0.0) * uColor;
+  vec3 baseColor = uColor;
+  if (uRainbow > 0.5) {
+    float rayArc = atan(uAim.x * dir.y - uAim.y * dir.x, cosAngle);
+    float spectrumPos = fract(rayArc * 0.62 + 0.5 + depth * 0.14 - uTime * 0.08);
+    // Soft prismatic blend with white so rays feel cinematic and keep Hero text crisp
+    baseColor = mix(vec3(1.0), gearlyRainbow(spectrumPos), 0.78);
+  }
+  vec3 hue = max(mix(vec3(gray), tint, uSaturation), 0.0) * baseColor;
 
   float grain = (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5) / 255.0;
   if (uLight > 0.5) {
@@ -286,6 +315,7 @@ const smoother = (t: number) => {
 export default function LightRays({
   raysOrigin = "top-center",
   raysColor = "#ffffff",
+  rainbow = false,
   raysSpeed = 1,
   lightSpread = 0.5,
   rayLength = 3,
@@ -327,6 +357,7 @@ export default function LightRays({
     () => ({
       origin: ORIGINS[raysOrigin] || ORIGINS["top-center"],
       color: parseColor(raysColor) || ([1, 1, 1] as [number, number, number]),
+      rainbow,
       speed: Math.max(0, raysSpeed),
       spread: Math.max(0.001, lightSpread),
       length: Math.max(0.01, rayLength),
@@ -354,6 +385,7 @@ export default function LightRays({
     [
       raysOrigin,
       raysColor,
+      rainbow,
       raysSpeed,
       lightSpread,
       rayLength,
@@ -538,6 +570,7 @@ export default function LightRays({
       gl.uniform2f(u.uAim, dirX, dirY);
       gl.uniform1f(u.uReach, Math.max(width, height));
       gl.uniform3f(u.uColor, s.color[0], s.color[1], s.color[2]);
+      gl.uniform1f(u.uRainbow, s.rainbow ? 1 : 0);
       gl.uniform1f(u.uSpread, s.spread);
       gl.uniform1f(u.uLength, s.length);
       gl.uniform1f(u.uFade, s.fade);

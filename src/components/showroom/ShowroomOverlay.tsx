@@ -65,12 +65,13 @@ export function ShowroomOverlay({
               <LightRays
                 raysOrigin="top-center"
                 raysColor="#F5F5F5"
+                rainbow
                 raysSpeed={0.75}
                 lightSpread={0.55}
                 rayLength={2.5}
                 glow={0.4}
                 haze={0.2}
-                opacity={0.26}
+                opacity={0.34}
                 maxDevicePixelRatio={1}
                 intro
                 followMouse
