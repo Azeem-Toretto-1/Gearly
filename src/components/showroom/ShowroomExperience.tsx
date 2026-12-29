@@ -201,55 +201,112 @@ export function ShowroomExperience() {
     { scope: containerRef, dependencies: [unlockStation] }
   );
 
-  // Drag-to-inspect interaction on the active product platform
+  // Drag-to-inspect interaction on the active product platform.
+  // Desktop mouse rotates immediately on left-drag (yaw + pitch).
+  // Touch disambiguates vertical page scrolling vs intentional horizontal drag
+  // so scrolling never rotates a product model.
   useEffect(() => {
     if (!activeStationId) return;
-    let dragging = false;
+
+    const TOUCH_LOCK_THRESHOLD = 10;
+    const HORIZONTAL_BIAS = 1.35;
+
+    let mode: "idle" | "pending" | "drag" | "scroll" = "idle";
     let pointerId: number | null = null;
+    let pointerType: string = "mouse";
+    let startX = 0;
+    let startY = 0;
     let lastX = 0;
     let lastY = 0;
+
+    const resetGesture = () => {
+      mode = "idle";
+      pointerId = null;
+      dragRefs[activeStationId].current.isDragging = false;
+    };
 
     const onPointerDown = (e: PointerEvent) => {
       if (e.pointerType === "mouse" && e.button !== 0) return;
       const target = e.target as HTMLElement | null;
       if (target?.closest("a, button, input, textarea, select, header, footer"))
         return;
-      dragging = true;
+
       pointerId = e.pointerId;
+      pointerType = e.pointerType;
+      startX = e.clientX;
+      startY = e.clientY;
       lastX = e.clientX;
       lastY = e.clientY;
-      dragRefs[activeStationId].current.isDragging = true;
+
+      if (e.pointerType === "mouse") {
+        mode = "drag";
+        dragRefs[activeStationId].current.isDragging = true;
+      } else {
+        // Defer drag lock on touch/pen until gesture direction is clear
+        mode = "pending";
+        dragRefs[activeStationId].current.isDragging = false;
+      }
     };
 
     const onPointerMove = (e: PointerEvent) => {
-      if (!dragging || pointerId !== e.pointerId) return;
+      if (pointerId !== e.pointerId || mode === "idle" || mode === "scroll") {
+        return;
+      }
+
+      if (mode === "pending") {
+        const totalDx = Math.abs(e.clientX - startX);
+        const totalDy = Math.abs(e.clientY - startY);
+        if (Math.max(totalDx, totalDy) < TOUCH_LOCK_THRESHOLD) return;
+
+        if (totalDx > totalDy * HORIZONTAL_BIAS) {
+          mode = "drag";
+          lastX = e.clientX;
+          lastY = e.clientY;
+          dragRefs[activeStationId].current.isDragging = true;
+        } else {
+          mode = "scroll";
+          dragRefs[activeStationId].current.isDragging = false;
+          return;
+        }
+      }
+
       const dx = e.clientX - lastX;
       const dy = e.clientY - lastY;
       lastX = e.clientX;
       lastY = e.clientY;
+
       const drag = dragRefs[activeStationId].current;
       drag.targetYaw += dx * 0.0085;
-      drag.targetPitch = Math.max(
-        -0.55,
-        Math.min(0.55, drag.targetPitch + dy * 0.006)
-      );
+      if (pointerType === "mouse") {
+        drag.targetPitch = Math.max(
+          -0.55,
+          Math.min(0.55, drag.targetPitch + dy * 0.006)
+        );
+      }
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      // Only cancel native scroll once locked into an intentional horizontal drag
+      if (mode === "drag" && pointerType !== "mouse" && e.cancelable) {
+        e.preventDefault();
+      }
     };
 
     const onPointerUp = (e: PointerEvent) => {
       if (pointerId !== e.pointerId) return;
-      dragging = false;
-      pointerId = null;
-      dragRefs[activeStationId].current.isDragging = false;
+      resetGesture();
     };
 
     window.addEventListener("pointerdown", onPointerDown);
     window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("touchmove", onTouchMove, { passive: false });
     window.addEventListener("pointerup", onPointerUp);
     window.addEventListener("pointercancel", onPointerUp);
     return () => {
-      dragRefs[activeStationId].current.isDragging = false;
+      resetGesture();
       window.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("touchmove", onTouchMove);
       window.removeEventListener("pointerup", onPointerUp);
       window.removeEventListener("pointercancel", onPointerUp);
     };
