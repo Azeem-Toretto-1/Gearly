@@ -130,7 +130,7 @@ export const ShowroomCanvas = memo(function ShowroomCanvas({
             featureStateRef={featureStateRef}
             reducedMotion={reducedMotion}
           />
-          <ShowroomArchitecture />
+          <ShowroomArchitecture reducedMotion={reducedMotion} />
 
           <ShowroomErrorBoundary>
             <Suspense fallback={null}>

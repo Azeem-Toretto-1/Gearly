@@ -32,9 +32,48 @@ export interface ProductPlatformProps {
 
 const CULL_DISTANCE_Z = 38;
 
+const PODIUM_RING_VERTEX_SHADER = /* glsl */ `
+  varying vec2 vLocalPos;
+  void main() {
+    vLocalPos = position.xy;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+const PODIUM_RING_FRAGMENT_SHADER = /* glsl */ `
+  uniform float uTime;
+  uniform float uPhase;
+  varying vec2 vLocalPos;
+
+  vec3 gearlyRainbow(float t) {
+    float p = fract(t);
+    vec3 c0 = vec3(1.00, 0.30, 0.43); // #ff4d6d
+    vec3 c1 = vec3(1.00, 0.62, 0.00); // #ff9e00
+    vec3 c2 = vec3(0.78, 1.00, 0.24); // #c6ff3d
+    vec3 c3 = vec3(0.47, 0.86, 0.91); // #79dce8
+    vec3 c4 = vec3(0.62, 0.31, 0.87); // #9d4edd
+    vec3 c5 = vec3(0.97, 0.15, 0.52); // #f72585
+
+    float s = p * 6.0;
+    if (s < 1.0) return mix(c0, c1, s);
+    if (s < 2.0) return mix(c1, c2, s - 1.0);
+    if (s < 3.0) return mix(c2, c3, s - 2.0);
+    if (s < 4.0) return mix(c3, c4, s - 3.0);
+    if (s < 5.0) return mix(c4, c5, s - 4.0);
+    return mix(c5, c0, s - 5.0);
+  }
+
+  void main() {
+    float angle = atan(vLocalPos.y, vLocalPos.x) / 6.28318530718 + 0.5;
+    vec3 col = gearlyRainbow(angle - uTime * 0.14 + uPhase);
+    // Keep intensity balanced and subtle for the dark luxury showroom
+    gl_FragColor = vec4(col * 0.88, 0.92);
+  }
+`;
+
 /**
- * Clean showroom display plinth + normalized 3D product model station.
- * Zero extra podium lights or decorative glow meshes for optimal performance.
+ * Clean showroom display plinth + normalized 3D product model station
+ * with a lightweight animated rainbow perimeter ring.
  */
 export const ProductPlatform = memo(function ProductPlatform({
   config,
@@ -51,6 +90,27 @@ export const ProductPlatform = memo(function ProductPlatform({
   const labelWrapRef = useRef<HTMLDivElement>(null);
   const [activeFeatureIdx, setActiveFeatureIdx] = useState<number>(-1);
   const [lineStep, setLineStep] = useState<number>(0);
+
+  const ringMaterial = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: { value: 0 },
+          uPhase: { value: (config.position[2] * 0.05) % 1 },
+        },
+        vertexShader: PODIUM_RING_VERTEX_SHADER,
+        fragmentShader: PODIUM_RING_FRAGMENT_SHADER,
+        transparent: true,
+        toneMapped: false,
+      }),
+    [config.position]
+  );
+
+  useEffect(() => {
+    return () => {
+      ringMaterial.dispose();
+    };
+  }, [ringMaterial]);
 
   const { clonedScene, normalizedScale, centerOffset } = useMemo(() => {
     const clone = scene.clone(true);
@@ -98,6 +158,7 @@ export const ProductPlatform = memo(function ProductPlatform({
 
     if (!reducedMotion) {
       const t = clock.getElapsedTime();
+      ringMaterial.uniforms.uTime.value = t;
       wrap.position.y =
         config.modelYOffset + Math.sin(t * 1.1 + config.position[2]) * 0.035;
     }
@@ -199,10 +260,13 @@ export const ProductPlatform = memo(function ProductPlatform({
         />
       </mesh>
 
-      {/* Restrained Perimeter Accent Ring */}
-      <mesh position={[0, 0.805, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      {/* Subtle Animated Rainbow Perimeter Ring */}
+      <mesh
+        position={[0, 0.805, 0]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        material={ringMaterial}
+      >
         <ringGeometry args={[1.05, 1.09, 64]} />
-        <meshBasicMaterial color={config.accentColor} />
       </mesh>
 
       {/* Product Model */}

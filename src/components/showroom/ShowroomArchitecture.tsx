@@ -2,6 +2,7 @@
 
 import { memo, Suspense, useEffect, useMemo, useRef } from "react";
 import { Text, useGLTF } from "@react-three/drei";
+import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import {
   SHOWROOM_COLORS,
@@ -114,9 +115,51 @@ const GALLERY_PAINTINGS: Array<{
  * - Supplied Wall Art paintings, Ceiling Lights, Floor Lamps, Light Icosahedrons, Rugs, Bins & Plants
  * - Final monolithic GEARLY wordmark wall
  */
-export const ShowroomArchitecture = memo(function ShowroomArchitecture() {
+export interface ShowroomArchitectureProps {
+  reducedMotion?: boolean;
+}
+
+export const ShowroomArchitecture = memo(function ShowroomArchitecture({
+  reducedMotion = false,
+}: ShowroomArchitectureProps) {
   const ribMeshRef = useRef<THREE.InstancedMesh>(null);
   const lightStripRef = useRef<THREE.InstancedMesh>(null);
+
+  const wordmarkTexture = useMemo(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 256;
+    canvas.height = 1;
+    const ctx = canvas.getContext("2d");
+    if (ctx) {
+      const grad = ctx.createLinearGradient(0, 0, 256, 0);
+      grad.addColorStop(0.0, "#ff4d6d");
+      grad.addColorStop(0.16, "#ff9e00");
+      grad.addColorStop(0.33, "#c6ff3d");
+      grad.addColorStop(0.5, "#79dce8");
+      grad.addColorStop(0.67, "#9d4edd");
+      grad.addColorStop(0.84, "#f72585");
+      grad.addColorStop(1.0, "#ff4d6d");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 256, 1);
+    }
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.ClampToEdgeWrapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.needsUpdate = true;
+    return tex;
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      wordmarkTexture.dispose();
+    };
+  }, [wordmarkTexture]);
+
+  useFrame(({ clock, camera }) => {
+    if (reducedMotion || camera.position.z > -40) return;
+    wordmarkTexture.offset.x = -(clock.getElapsedTime() * 0.16) % 1;
+  });
 
   const {
     corridorWidth,
@@ -524,11 +567,11 @@ export const ShowroomArchitecture = memo(function ShowroomArchitecture() {
           position={[0, 0.24, 0.28]}
           fontSize={1.18}
           letterSpacing={0.18}
-          color={SHOWROOM_COLORS.coolWhite}
           anchorX="center"
           anchorY="middle"
         >
           GEARLY
+          <meshBasicMaterial map={wordmarkTexture} toneMapped={false} />
         </Text>
 
         <Text
