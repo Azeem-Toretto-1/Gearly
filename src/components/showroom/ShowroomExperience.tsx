@@ -54,6 +54,7 @@ export function ShowroomExperience() {
   const containerRef = useRef<HTMLDivElement>(null);
   const cameraProgressRef = useRef(0);
   const doorOpenProgressRef = useRef(0);
+  const backdropDimRef = useRef(0.95);
   const featureStateRef = useRef<ShowroomFeatureState>({
     stationId: null,
     featureIndex: -1,
@@ -74,7 +75,6 @@ export function ShowroomExperience() {
   const [showHeroIntro, setShowHeroIntro] = useState(true);
   const [showWelcomeIntro, setShowWelcomeIntro] = useState(false);
   const [showShowroomScene, setShowShowroomScene] = useState(false);
-  const [backdropDimOpacity, setBackdropDimOpacity] = useState(0.95);
   const [activeStationId, setActiveStationId] =
     useState<ShowroomPlatformId | null>(null);
   const [mountedStations, setMountedStations] = useState<
@@ -172,8 +172,9 @@ export function ShowroomExperience() {
             p < 0.032
               ? 0.95
               : p < 0.095
-                ? Math.round((0.95 * (1 - (p - 0.032) / 0.063)) * 20) / 20
+                ? 0.95 * (1 - (p - 0.032) / 0.063)
                 : 0;
+          backdropDimRef.current = nextDim;
           setShowHeroIntro((prev) => (prev === nextHero ? prev : nextHero));
           setShowWelcomeIntro((prev) =>
             prev === nextWelcome ? prev : nextWelcome
@@ -181,7 +182,6 @@ export function ShowroomExperience() {
           setShowShowroomScene((prev) =>
             prev === nextSceneVisible ? prev : nextSceneVisible
           );
-          setBackdropDimOpacity((prev) => (prev === nextDim ? prev : nextDim));
 
           let nextStation: ShowroomPlatformId | null = null;
           for (const win of STATION_WINDOWS) {
@@ -285,28 +285,21 @@ export function ShowroomExperience() {
       }
     };
 
-    const onTouchMove = (e: TouchEvent) => {
-      // Only cancel native scroll once locked into an intentional horizontal drag
-      if (mode === "drag" && pointerType !== "mouse" && e.cancelable) {
-        e.preventDefault();
-      }
-    };
-
     const onPointerUp = (e: PointerEvent) => {
       if (pointerId !== e.pointerId) return;
       resetGesture();
     };
 
-    window.addEventListener("pointerdown", onPointerDown);
-    window.addEventListener("pointermove", onPointerMove);
-    window.addEventListener("touchmove", onTouchMove, { passive: false });
-    window.addEventListener("pointerup", onPointerUp);
-    window.addEventListener("pointercancel", onPointerUp);
+    // Keep all listeners passive so the mobile browser compositor scrolls
+    // smoothly on the native thread without waiting for JS every touch frame.
+    window.addEventListener("pointerdown", onPointerDown, { passive: true });
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("pointerup", onPointerUp, { passive: true });
+    window.addEventListener("pointercancel", onPointerUp, { passive: true });
     return () => {
       resetGesture();
       window.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("touchmove", onTouchMove);
       window.removeEventListener("pointerup", onPointerUp);
       window.removeEventListener("pointercancel", onPointerUp);
     };
@@ -326,7 +319,7 @@ export function ShowroomExperience() {
         <ShowroomCanvas
           active={isShowroomActive}
           revealed={isHeroRevealed && showShowroomScene}
-          backdropDimOpacity={backdropDimOpacity}
+          backdropDimRef={backdropDimRef}
           cameraProgressRef={cameraProgressRef}
           doorOpenProgressRef={doorOpenProgressRef}
           featureStateRef={featureStateRef}
@@ -351,7 +344,7 @@ export function ShowroomExperience() {
       {/* Scroll-timeline anchor bands preserving Navbar active-link & smooth-scroll targets */}
       <div
         aria-hidden="true"
-        className={activeStationId ? "cursor-grab active:cursor-grabbing" : ""}
+        className={`touch-pan-y ${activeStationId ? "cursor-grab active:cursor-grabbing" : ""}`}
       >
         <section id="home" className="h-[100vh] w-full" />
         <section id="pc" className="h-[150vh] w-full" />

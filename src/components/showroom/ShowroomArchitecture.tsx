@@ -30,8 +30,9 @@ const ShowroomProp = memo(function ShowroomProp({
 }: ShowroomPropProps) {
   const { scene } = useGLTF(url);
 
-  const { cloned, scale, offset } = useMemo(() => {
+  const { cloned, scale, offset, ownedMaterials } = useMemo(() => {
     const c = scene.clone(true);
+    const clonedMats: THREE.Material[] = [];
 
     if (isWallArt) {
       c.traverse((obj) => {
@@ -43,6 +44,7 @@ const ShowroomProp = memo(function ShowroomProp({
         const nextMats = mats.map((m) => {
           if (!(m instanceof THREE.MeshStandardMaterial)) return m;
           const cloneMat = m.clone();
+          clonedMats.push(cloneMat);
           cloneMat.side = THREE.DoubleSide;
           // Reduce murky glass tint (mat24/mat25) so actual artwork colours remain vivid
           if (cloneMat.transparent && cloneMat.opacity <= 0.5) {
@@ -85,8 +87,15 @@ const ShowroomProp = memo(function ShowroomProp({
         number,
         number,
       ],
+      ownedMaterials: clonedMats,
     };
   }, [scene, targetSize, rotation, isWallArt]);
+
+  useEffect(() => {
+    return () => {
+      for (const mat of ownedMaterials) mat.dispose();
+    };
+  }, [ownedMaterials]);
 
   return (
     <group position={position}>

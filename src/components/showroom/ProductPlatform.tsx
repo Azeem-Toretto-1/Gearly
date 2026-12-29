@@ -8,7 +8,7 @@ import {
   useState,
   type MutableRefObject,
 } from "react";
-import { Html, Line, useGLTF } from "@react-three/drei";
+import { Html, useGLTF } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import {
@@ -90,8 +90,39 @@ export const ProductPlatform = memo(function ProductPlatform({
   const rootGroupRef = useRef<THREE.Group>(null);
   const modelWrapRef = useRef<THREE.Group>(null);
   const labelWrapRef = useRef<HTMLDivElement>(null);
+  const activeFeatureIdxRef = useRef<number>(-1);
+  const lineGeometryRef = useRef<THREE.BufferGeometry | null>(null);
+  const lineMaterialRef = useRef<THREE.LineBasicMaterial | null>(null);
+  const linePositionsRef = useRef<Float32Array>(new Float32Array(9)); // 3 vertices * xyz
   const [activeFeatureIdx, setActiveFeatureIdx] = useState<number>(-1);
-  const [lineStep, setLineStep] = useState<number>(0);
+
+  const connectorLineObj = useMemo(() => {
+    const geom = new THREE.BufferGeometry();
+    geom.setAttribute(
+      "position",
+      new THREE.BufferAttribute(new Float32Array(9), 3)
+    );
+    geom.setDrawRange(0, 0);
+    const mat = new THREE.LineBasicMaterial({
+      color: config.accentColor,
+      transparent: true,
+      opacity: 0.9,
+    });
+    return { geom, mat, obj: new THREE.Line(geom, mat) };
+  }, [config.accentColor]);
+
+  useEffect(() => {
+    lineGeometryRef.current = connectorLineObj.geom;
+    lineMaterialRef.current = connectorLineObj.mat;
+    const posAttr = connectorLineObj.geom.getAttribute(
+      "position"
+    ) as THREE.BufferAttribute;
+    linePositionsRef.current = posAttr.array as Float32Array;
+    return () => {
+      connectorLineObj.geom.dispose();
+      connectorLineObj.mat.dispose();
+    };
+  }, [connectorLineObj]);
 
   const ringMaterial = useMemo(
     () =>
@@ -154,7 +185,10 @@ export const ProductPlatform = memo(function ProductPlatform({
       Math.abs(camera.position.z - config.position[2]) <= CULL_DISTANCE_Z;
     root.visible = isNearCamera;
     if (!isNearCamera) {
-      if (activeFeatureIdx !== -1) setActiveFeatureIdx(-1);
+      if (activeFeatureIdxRef.current !== -1) {
+        activeFeatureIdxRef.current = -1;
+        setActiveFeatureIdx(-1);
+      }
       return;
     }
 
@@ -174,14 +208,65 @@ export const ProductPlatform = memo(function ProductPlatform({
     if (featureStateRef) {
       const st = featureStateRef.current;
       const nextIdx = st.stationId === config.id ? st.featureIndex : -1;
-      if (nextIdx !== activeFeatureIdx) {
+      if (nextIdx !== activeFeatureIdxRef.current) {
+        activeFeatureIdxRef.current = nextIdx;
         setActiveFeatureIdx(nextIdx);
       }
-      const nextStep =
-        nextIdx >= 0 ? Math.round(st.lineProgress * 12) / 12 : 0;
-      if (Math.abs(nextStep - lineStep) >= 0.08) {
-        setLineStep(nextStep);
+
+      // Imperatively update 3D connector line vertices & label opacity
+      // with ZERO React re-renders per frame.
+      const geom = lineGeometryRef.current;
+      if (nextIdx >= 0 && geom) {
+        const feat = config.features[nextIdx];
+        const [lxRaw, lyRaw, lzRaw] = feat.labelOffset;
+        const lx = isCompact
+          ? lxRaw * 0.34
+          : isTablet
+            ? lxRaw * 0.65
+            : lxRaw;
+        const ly = isCompact
+          ? lyRaw + 0.18
+          : isTablet
+            ? lyRaw + 0.08
+            : lyRaw;
+        const lz = isCompact
+          ? lzRaw * 0.85
+          : isTablet
+            ? lzRaw * 0.92
+            : lzRaw;
+        const [ax, ay, az] = feat.anchorOffset;
+        const midX = (ax + lx) * 0.5;
+        const midY = ly;
+        const midZ = (az + lz) * 0.5;
+        const prog = reducedMotion ? 1 : Math.max(0.05, st.lineProgress);
+        const arr = linePositionsRef.current;
+
+        arr[0] = ax;
+        arr[1] = ay;
+        arr[2] = az;
+
+        if (prog <= 0.5) {
+          const u = prog / 0.5;
+          arr[3] = THREE.MathUtils.lerp(ax, midX, u);
+          arr[4] = THREE.MathUtils.lerp(ay, midY, u);
+          arr[5] = THREE.MathUtils.lerp(az, midZ, u);
+          geom.setDrawRange(0, 2);
+        } else {
+          const u = (prog - 0.5) / 0.5;
+          arr[3] = midX;
+          arr[4] = midY;
+          arr[5] = midZ;
+          arr[6] = THREE.MathUtils.lerp(midX, lx, u);
+          arr[7] = THREE.MathUtils.lerp(midY, ly, u);
+          arr[8] = THREE.MathUtils.lerp(midZ, lz, u);
+          geom.setDrawRange(0, 3);
+        }
+        (geom.getAttribute("position") as THREE.BufferAttribute).needsUpdate =
+          true;
+      } else if (geom) {
+        geom.setDrawRange(0, 0);
       }
+
       if (labelWrapRef.current) {
         const op = nextIdx >= 0 ? Math.min(1, st.lineProgress * 1.6) : 0;
         labelWrapRef.current.style.opacity = op.toFixed(2);
@@ -203,38 +288,6 @@ export const ProductPlatform = memo(function ProductPlatform({
     }
     return [lx, ly, lz];
   }, [activeFeature, isCompact, isTablet]);
-
-  const linePoints = useMemo<[number, number, number][]>(() => {
-    if (!activeFeature || !responsiveLabelOffset) return [];
-    const t = reducedMotion ? 1 : Math.max(0.05, lineStep);
-    const [ax, ay, az] = activeFeature.anchorOffset;
-    const [lx, ly, lz] = responsiveLabelOffset;
-    const midX = (ax + lx) * 0.5;
-    const midY = ly;
-    const midZ = (az + lz) * 0.5;
-
-    if (t <= 0.5) {
-      const u = t / 0.5;
-      return [
-        [ax, ay, az],
-        [
-          THREE.MathUtils.lerp(ax, midX, u),
-          THREE.MathUtils.lerp(ay, midY, u),
-          THREE.MathUtils.lerp(az, midZ, u),
-        ],
-      ];
-    }
-    const u = (t - 0.5) / 0.5;
-    return [
-      [ax, ay, az],
-      [midX, midY, midZ],
-      [
-        THREE.MathUtils.lerp(midX, lx, u),
-        THREE.MathUtils.lerp(midY, ly, u),
-        THREE.MathUtils.lerp(midZ, lz, u),
-      ],
-    ];
-  }, [activeFeature, responsiveLabelOffset, lineStep, reducedMotion]);
 
   return (
     <group
@@ -283,20 +336,14 @@ export const ProductPlatform = memo(function ProductPlatform({
       </group>
 
       {/* Active 3D Feature Animated Connector Line & Swiss-Minimal Label */}
-      {activeFeature && responsiveLabelOffset && linePoints.length >= 2 && (
+      {activeFeature && responsiveLabelOffset && (
         <group>
           <mesh position={activeFeature.anchorOffset}>
             <sphereGeometry args={[0.026, 16, 16]} />
             <meshBasicMaterial color={config.accentColor} />
           </mesh>
 
-          <Line
-            points={linePoints}
-            color={config.accentColor}
-            lineWidth={1.5}
-            transparent
-            opacity={0.9}
-          />
+          <primitive object={connectorLineObj.obj} />
 
           <Html
             position={responsiveLabelOffset}

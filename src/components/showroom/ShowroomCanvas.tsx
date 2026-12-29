@@ -4,6 +4,9 @@ import {
   Component,
   Suspense,
   memo,
+  useEffect,
+  useRef,
+  useState,
   type MutableRefObject,
   type ReactNode,
 } from "react";
@@ -40,8 +43,8 @@ class ShowroomErrorBoundary extends Component<
 export interface ShowroomCanvasProps {
   active?: boolean;
   revealed?: boolean;
-  /** Optional dim scrim opacity [0..1] over the 3D scene during Hero/Welcome transition */
-  backdropDimOpacity?: number;
+  /** Ref-driven dim scrim opacity [0..1] over the 3D scene (zero React re-renders) */
+  backdropDimRef?: MutableRefObject<number>;
   cameraProgressRef?: MutableRefObject<number>;
   doorOpenProgressRef?: MutableRefObject<number>;
   featureStateRef?: MutableRefObject<ShowroomFeatureState>;
@@ -57,7 +60,7 @@ export interface ShowroomCanvasProps {
 export const ShowroomCanvas = memo(function ShowroomCanvas({
   active = true,
   revealed = true,
-  backdropDimOpacity = 0,
+  backdropDimRef,
   cameraProgressRef,
   doorOpenProgressRef,
   featureStateRef,
@@ -65,6 +68,42 @@ export const ShowroomCanvas = memo(function ShowroomCanvas({
   dragRefs,
   reducedMotion = false,
 }: ShowroomCanvasProps) {
+  const scrimRef = useRef<HTMLDivElement>(null);
+  const [isMobileGpu] = useState(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 768
+      : false
+  );
+
+  // Sync scrim opacity from ref via lightweight RAF only while active
+  useEffect(() => {
+    if (!active || !backdropDimRef) return;
+    let rafId = 0;
+    let lastOpacity = -1;
+    const sync = () => {
+      const el = scrimRef.current;
+      const next = Math.round(backdropDimRef.current * 100) / 100;
+      if (el && next !== lastOpacity) {
+        lastOpacity = next;
+        el.style.opacity = String(next);
+      }
+      if (next > 0) {
+        rafId = window.requestAnimationFrame(sync);
+      } else {
+        rafId = 0;
+      }
+    };
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(sync);
+    };
+    sync();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [active, backdropDimRef]);
+
   return (
     <ShowroomErrorBoundary>
       <div
@@ -75,10 +114,10 @@ export const ShowroomCanvas = memo(function ShowroomCanvas({
       >
         <Canvas
           frameloop={active ? "always" : "never"}
-          dpr={[1, 1.5]}
+          dpr={isMobileGpu ? [1, 1] : [1, 1.5]}
           camera={{ position: [0, 1.86, 9.2], fov: 42, near: 0.1, far: 160 }}
           gl={{
-            antialias: true,
+            antialias: !isMobileGpu,
             alpha: false,
             powerPreference: "high-performance",
           }}
@@ -159,9 +198,10 @@ export const ShowroomCanvas = memo(function ShowroomCanvas({
         </Canvas>
         {/* Smooth atmospheric scrim for gradual Hero -> Welcome -> Showroom reveal */}
         <div
+          ref={scrimRef}
           aria-hidden="true"
-          style={{ opacity: backdropDimOpacity }}
-          className="pointer-events-none absolute inset-0 bg-[#08090D] transition-opacity duration-500 ease-out motion-reduce:transition-none"
+          style={{ opacity: 0.95 }}
+          className="pointer-events-none absolute inset-0 bg-[#08090D]"
         />
       </div>
     </ShowroomErrorBoundary>
