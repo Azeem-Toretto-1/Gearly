@@ -181,14 +181,14 @@ export function AmbientSoundToggle() {
       aria-pressed={isEnabled}
       aria-label={isEnabled ? "Mute ambient showroom sound" : "Enable ambient showroom sound"}
       className={cn(
-        "fixed right-4 bottom-4 z-40 inline-flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-full border px-4 py-2 font-mono text-[11px] uppercase tracking-[0.16em] backdrop-blur-xl transition-[border-color,background-color,color,box-shadow] duration-250 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6FF3D] focus-visible:ring-offset-2 focus-visible:ring-offset-[#08090D] sm:right-6 sm:bottom-6",
+        "fixed right-4 bottom-4 z-40 inline-flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-full border px-4 py-2 font-mono text-[11px] uppercase tracking-[0.16em] backdrop-blur-xl transition-[border-color,background-color,color,box-shadow] duration-250 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5F5F5] focus-visible:ring-offset-2 focus-visible:ring-offset-[#08090D] sm:right-6 sm:bottom-6",
         isEnabled
-          ? "border-[#C6FF3D]/45 bg-[#111319]/90 text-[#F5F5F5] shadow-[0_12px_32px_-12px_rgba(198,255,61,0.28)]"
-          : "border-white/[0.12] bg-[#08090D]/85 text-[#A1A7B3] hover:border-white/[0.25] hover:text-[#F5F5F5]"
+          ? "border-white/[0.32] bg-[#111319]/92 text-[#F5F5F5] shadow-[0_12px_32px_-12px_rgba(255,255,255,0.18)]"
+          : "border-white/[0.12] bg-[#08090D]/85 text-[#A1A7B3] hover:border-white/[0.28] hover:text-[#F5F5F5]"
       )}
     >
       {isEnabled ? (
-        <Volume2 className="h-3.5 w-3.5 text-[#C6FF3D]" aria-hidden="true" />
+        <Volume2 className="h-3.5 w-3.5 text-[#F5F5F5]" aria-hidden="true" />
       ) : (
         <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
       )}
@@ -209,8 +209,8 @@ export function AmbientSoundToggle() {
               "w-[2px] rounded-full transition-all duration-300",
               isEnabled
                 ? prefersReducedMotion
-                  ? "h-2 bg-[#C6FF3D]"
-                  : "h-2.5 bg-[#C6FF3D] animate-pulse"
+                  ? "gearly-rainbow-bg h-2"
+                  : "gearly-rainbow-bg h-2.5 animate-pulse"
                 : "h-1 bg-white/25"
             )}
           />

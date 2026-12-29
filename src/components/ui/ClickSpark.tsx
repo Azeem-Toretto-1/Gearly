@@ -10,9 +10,19 @@ export interface ClickSparkProps {
 }
 
 const SPARK_COUNT = 8;
+const SPARK_COLORS = [
+  "#FF4D5A",
+  "#FF942E",
+  "#FFD93D",
+  "#38E07B",
+  "#3B82F6",
+  "#6366F1",
+  "#A855F7",
+  "#F5F5F5",
+] as const;
 
 /**
- * Spawns subtle, short-lived Electric Lime and white click sparks on interaction.
+ * Spawns subtle, short-lived rainbow and white click sparks on interaction.
  */
 export function ClickSpark({ children, className }: ClickSparkProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -31,7 +41,6 @@ export function ClickSpark({ children, className }: ClickSparkProps) {
       const spark = document.createElement("span");
       const angle = (Math.PI * 2 * i) / SPARK_COUNT + (Math.random() - 0.5) * 0.35;
       const distance = 18 + Math.random() * 16;
-      const isLime = i % 2 === 0;
 
       spark.setAttribute("aria-hidden", "true");
       spark.style.position = "absolute";
@@ -42,7 +51,7 @@ export function ClickSpark({ children, className }: ClickSparkProps) {
       spark.style.borderRadius = "9999px";
       spark.style.pointerEvents = "none";
       spark.style.zIndex = "30";
-      spark.style.backgroundColor = isLime ? "#C6FF3D" : "#F5F5F5";
+      spark.style.backgroundColor = SPARK_COLORS[i % SPARK_COLORS.length];
       spark.style.transform = "translate(-50%, -50%) scale(1)";
 
       container.appendChild(spark);

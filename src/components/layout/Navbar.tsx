@@ -257,7 +257,7 @@ export function Navbar() {
             }}
             aria-label="GEARLY Home"
             aria-current={activeId === "home" ? "page" : undefined}
-            className="inline-flex shrink-0 cursor-pointer items-center rounded-sm opacity-0 will-change-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6FF3D] focus-visible:ring-offset-4 focus-visible:ring-offset-[#08090D]"
+            className="inline-flex shrink-0 cursor-pointer items-center rounded-sm opacity-0 will-change-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5F5F5] focus-visible:ring-offset-4 focus-visible:ring-offset-[#08090D]"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -294,7 +294,7 @@ export function Navbar() {
             aria-expanded={mobileOpen}
             aria-controls="gearly-mobile-menu"
             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/[0.1] bg-[#111319] text-[#F5F5F5] opacity-0 transition-colors hover:border-[#C6FF3D]/50 hover:text-[#C6FF3D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6FF3D] md:hidden"
+            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/[0.12] bg-[#111319] text-[#F5F5F5] opacity-0 transition-colors hover:border-white/[0.45] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5F5F5] md:hidden"
           >
             <span aria-hidden="true" className="relative h-4 w-4">
               <motion.span
@@ -393,15 +393,15 @@ export function Navbar() {
                       className={cn(
                         "flex cursor-pointer items-center justify-between border-b border-white/[0.06] py-4 text-lg font-semibold tracking-[0.14em] uppercase transition-colors",
                         isActive
-                          ? "text-[#C6FF3D]"
-                          : "text-[#F5F5F5] active:text-[#C6FF3D]"
+                          ? "text-[#F5F5F5]"
+                          : "text-[#A0A6B2] active:text-[#F5F5F5]"
                       )}
                     >
                       <span>{item.label}</span>
                       {isActive && (
                         <span
                           aria-hidden="true"
-                          className="h-2 w-2 rounded-full bg-[#C6FF3D]"
+                          className="gearly-rainbow-bg h-2 w-2 rounded-full"
                         />
                       )}
                     </Link>

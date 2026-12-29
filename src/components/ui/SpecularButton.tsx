@@ -43,7 +43,7 @@ export function SpecularButton({
           type={type}
           onPointerMove={handlePointerMove}
           className={cn(
-            "group relative inline-flex h-[51px] w-full cursor-pointer items-center justify-center gap-2.5 overflow-hidden rounded-full border border-white/[0.14] bg-[#111319] px-7 text-sm font-semibold tracking-[0.02em] text-[#F5F5F5] transition-[border-color,background-color,transform] duration-300 hover:border-white/[0.28] hover:bg-[#171A23] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6FF3D] focus-visible:ring-offset-4 focus-visible:ring-offset-[#08090D] sm:w-auto",
+            "group relative inline-flex h-[51px] w-full cursor-pointer items-center justify-center gap-2.5 overflow-hidden rounded-full border border-white/[0.14] bg-[#111319] px-7 text-sm font-semibold tracking-[0.02em] text-[#F5F5F5] transition-[border-color,background-color,transform] duration-300 hover:border-white/[0.28] hover:bg-[#171A23] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5F5F5] focus-visible:ring-offset-4 focus-visible:ring-offset-[#08090D] sm:w-auto",
             className
           )}
           {...props}

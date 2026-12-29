@@ -30,7 +30,7 @@ export function NavLink3D({
       aria-label={label}
       aria-current={isActive ? "page" : undefined}
       className={cn(
-        "group relative inline-flex cursor-pointer flex-col items-center py-1.5 text-[12px] font-medium tracking-[0.14em] uppercase outline-none focus-visible:ring-2 focus-visible:ring-[#C6FF3D] focus-visible:ring-offset-4 focus-visible:ring-offset-[#08090D] rounded-sm xl:text-[13px]",
+        "group relative inline-flex cursor-pointer flex-col items-center py-1.5 text-[12px] font-medium tracking-[0.14em] uppercase outline-none focus-visible:ring-2 focus-visible:ring-[#F5F5F5] focus-visible:ring-offset-4 focus-visible:ring-offset-[#08090D] rounded-sm xl:text-[13px]",
         className
       )}
     >
@@ -39,18 +39,18 @@ export function NavLink3D({
         defaultColorClass={
           isActive
             ? "text-[#F5F5F5]"
-            : "text-[#9297A3] motion-reduce:group-hover:text-[#C6FF3D]"
+            : "text-[#9297A3] motion-reduce:group-hover:text-[#F5F5F5]"
         }
       />
 
-      {/* Subtle Electric Lime active indicator */}
+      {/* Subtle animated rainbow active indicator */}
       <span
         aria-hidden="true"
         className={cn(
-          "mt-0.5 h-[2px] rounded-full bg-[#C6FF3D] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]",
+          "gearly-rainbow-bg mt-0.5 h-[2px] rounded-full transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]",
           isActive
             ? "w-full opacity-100"
-            : "w-0 opacity-0 group-hover:w-3/5 group-hover:opacity-60"
+            : "w-0 opacity-0 group-hover:w-3/5 group-hover:opacity-75"
         )}
       />
     </Link>

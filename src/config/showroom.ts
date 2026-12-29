@@ -1,9 +1,18 @@
+export const RAINBOW_SPECTRUM = [
+  "#FF4D5A", // Red
+  "#FF942E", // Orange
+  "#FFD93D", // Yellow
+  "#38E07B", // Green
+  "#3B82F6", // Blue
+  "#6366F1", // Indigo
+  "#A855F7", // Violet
+] as const;
+
 export const SHOWROOM_COLORS = {
   obsidian: "#08090D",
   charcoal: "#111319",
   surface: "#191C24",
-  cyan: "#79DCE8",
-  lime: "#C6FF3D",
+  white: "#F5F5F5",
   coolWhite: "#F5F5F5",
   muted: "#9297A3",
 } as const;
@@ -121,7 +130,7 @@ export const SHOWROOM_PLATFORMS: ShowroomPlatformConfig[] = [
     orbitRadius: 3.9,
     orbitHeight: 1.86,
     overlaySide: "left",
-    accentColor: SHOWROOM_COLORS.lime,
+    accentColor: SHOWROOM_COLORS.white,
     features: [
       {
         title: "Smoked Tempered Glass",
@@ -161,7 +170,7 @@ export const SHOWROOM_PLATFORMS: ShowroomPlatformConfig[] = [
     orbitRadius: 3.8,
     orbitHeight: 1.82,
     overlaySide: "right",
-    accentColor: SHOWROOM_COLORS.cyan,
+    accentColor: SHOWROOM_COLORS.white,
     features: [
       {
         title: "Sculpted Dual-Tone Shells",
@@ -205,7 +214,7 @@ export const SHOWROOM_PLATFORMS: ShowroomPlatformConfig[] = [
     orbitRadius: 3.6,
     orbitHeight: 2.06,
     overlaySide: "left",
-    accentColor: SHOWROOM_COLORS.cyan,
+    accentColor: SHOWROOM_COLORS.white,
     features: [
       {
         title: "Precision Keycap Matrix",
@@ -249,7 +258,7 @@ export const SHOWROOM_PLATFORMS: ShowroomPlatformConfig[] = [
     orbitRadius: 3.5,
     orbitHeight: 1.76,
     overlaySide: "right",
-    accentColor: SHOWROOM_COLORS.lime,
+    accentColor: SHOWROOM_COLORS.white,
     features: [
       {
         title: "Crisp Tactile Switches",
@@ -293,7 +302,7 @@ export const SHOWROOM_PLATFORMS: ShowroomPlatformConfig[] = [
     orbitRadius: 3.8,
     orbitHeight: 1.82,
     overlaySide: "left",
-    accentColor: SHOWROOM_COLORS.cyan,
+    accentColor: SHOWROOM_COLORS.white,
     features: [
       {
         title: "Signature Front Emblem",
@@ -337,7 +346,7 @@ export const SHOWROOM_PLATFORMS: ShowroomPlatformConfig[] = [
     orbitRadius: 3.5,
     orbitHeight: 1.8,
     overlaySide: "right",
-    accentColor: SHOWROOM_COLORS.lime,
+    accentColor: SHOWROOM_COLORS.white,
     features: [
       {
         title: "Smoked Translucent Shell",

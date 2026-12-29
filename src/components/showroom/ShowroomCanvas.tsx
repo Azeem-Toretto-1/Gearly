@@ -95,7 +95,7 @@ export const ShowroomCanvas = memo(function ShowroomCanvas({
           <directionalLight
             position={[-5, 4, -8]}
             intensity={1.15}
-            color={SHOWROOM_COLORS.cyan}
+            color={SHOWROOM_COLORS.white}
           />
 
           <Environment resolution={64} frames={1} environmentIntensity={0.55}>
@@ -109,16 +109,16 @@ export const ShowroomCanvas = memo(function ShowroomCanvas({
             />
             <Lightformer
               form="rect"
-              intensity={1.2}
-              color={SHOWROOM_COLORS.cyan}
+              intensity={1.1}
+              color={SHOWROOM_COLORS.white}
               scale={[8, 2, 1]}
               position={[-6, 3, -10]}
               rotation={[0, Math.PI / 3, 0]}
             />
             <Lightformer
               form="rect"
-              intensity={0.9}
-              color={SHOWROOM_COLORS.lime}
+              intensity={0.85}
+              color={SHOWROOM_COLORS.white}
               scale={[6, 2, 1]}
               position={[6, 2, -16]}
               rotation={[0, -Math.PI / 3, 0]}

@@ -64,13 +64,13 @@ export function ShowroomOverlay({
             >
               <LightRays
                 raysOrigin="top-center"
-                raysColor="#79DCE8"
+                raysColor="#F5F5F5"
                 raysSpeed={0.75}
                 lightSpread={0.55}
                 rayLength={2.5}
                 glow={0.4}
                 haze={0.2}
-                opacity={0.32}
+                opacity={0.26}
                 maxDevicePixelRatio={1}
                 intro
                 followMouse
@@ -92,10 +92,10 @@ export function ShowroomOverlay({
                 onAnimationComplete={() => onHeroRevealComplete?.()}
                 className="relative z-10 mx-auto flex w-full max-w-[880px] flex-col items-center px-5 pt-10 text-center sm:px-8"
               >
-                <span className="inline-flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.22em] text-[#79DCE8]">
+                <span className="inline-flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.22em] text-[#F5F5F5]/85">
                   <span
                     aria-hidden="true"
-                    className="h-1.5 w-1.5 rounded-full bg-[#79DCE8]"
+                    className="gearly-rainbow-bg h-1.5 w-1.5 rounded-full"
                   />
                   BUILT FOR THE WAY YOU PLAY
                 </span>
@@ -107,7 +107,7 @@ export function ShowroomOverlay({
                   </span>
                   <br />
                   PLAY{" "}
-                  <span className="font-script text-[1.35em] font-normal leading-[0.8] tracking-normal text-[#79DCE8]">
+                  <span className="gearly-rainbow-text font-script text-[1.35em] font-normal leading-[0.8] tracking-normal">
                     Better.
                   </span>
                 </h1>
@@ -134,14 +134,14 @@ export function ShowroomOverlay({
                   type="button"
                   onClick={() => onScrollExplore?.()}
                   aria-label="Scroll to explore showroom"
-                  className="group pointer-events-auto mt-8 inline-flex min-h-[44px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-full px-5 py-2 text-[#B2B7C4] transition-colors duration-200 hover:text-[#79DCE8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6FF3D] focus-visible:ring-offset-4 focus-visible:ring-offset-[#08090D]"
+                  className="group pointer-events-auto mt-8 inline-flex min-h-[44px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-full px-5 py-2 text-[#B2B7C4] transition-colors duration-200 hover:text-[#F5F5F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5F5F5] focus-visible:ring-offset-4 focus-visible:ring-offset-[#08090D]"
                 >
                   <span className="font-mono text-[11px] uppercase tracking-[0.24em]">
                     SCROLL TO EXPLORE
                   </span>
                   <ChevronDown
                     aria-hidden="true"
-                    className="h-4 w-4 text-[#79DCE8] transition-transform duration-200 group-hover:translate-y-1"
+                    className="h-4 w-4 text-[#F5F5F5] transition-transform duration-200 group-hover:translate-y-1"
                   />
                 </button>
               </motion.div>
@@ -198,7 +198,7 @@ export function ShowroomOverlay({
                   delay: prefersReducedMotion ? 0 : 0.22,
                   ease: [0.16, 1, 0.3, 1],
                 }}
-                className="mt-5 h-[1px] w-28 origin-center bg-gradient-to-r from-transparent via-[#C6FF3D]/80 to-transparent"
+                className="gearly-rainbow-bg mt-5 h-[2px] w-32 origin-center rounded-full"
               />
             </div>
           </motion.div>

@@ -7,8 +7,25 @@
   --surface: #191c24;
   --foreground: #f5f5f5;
   --muted: #9297a3;
-  --accent-lime: #c6ff3d;
-  --accent-cyan: #79dce8;
+  --accent-white: #f5f5f5;
+  --rainbow-red: #ff4d5a;
+  --rainbow-orange: #ff942e;
+  --rainbow-yellow: #ffd93d;
+  --rainbow-green: #38e07b;
+  --rainbow-blue: #3b82f6;
+  --rainbow-indigo: #6366f1;
+  --rainbow-violet: #a855f7;
+  --rainbow-gradient: linear-gradient(
+    90deg,
+    var(--rainbow-red) 0%,
+    var(--rainbow-orange) 14%,
+    var(--rainbow-yellow) 28%,
+    var(--rainbow-green) 42%,
+    var(--rainbow-blue) 56%,
+    var(--rainbow-indigo) 70%,
+    var(--rainbow-violet) 85%,
+    var(--rainbow-red) 100%
+  );
   --border: rgba(255, 255, 255, 0.08);
 }
 
@@ -18,8 +35,7 @@
   --color-surface: var(--surface);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
-  --color-accent-lime: var(--accent-lime);
-  --color-accent-cyan: var(--accent-cyan);
+  --color-accent-white: var(--accent-white);
   --color-border: var(--border);
   --font-sans: var(--font-inter);
   --font-display: var(--font-oxanium);
@@ -90,11 +106,11 @@ body {
 .gearly-cursor-ring {
   width: 14px;
   height: 14px;
-  background-color: rgba(198, 255, 61, 0.92);
-  border: 1.5px solid #c6ff3d;
+  background-color: rgba(245, 245, 245, 0.94);
+  border: 1.5px solid #f5f5f5;
   box-shadow:
-    0 0 12px rgba(198, 255, 61, 0.55),
-    0 0 24px rgba(198, 255, 61, 0.18);
+    0 0 12px rgba(245, 245, 245, 0.45),
+    0 0 24px rgba(245, 245, 245, 0.14);
   transform: translate(-50%, -50%) scale(1);
   transition:
     width 220ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -108,21 +124,21 @@ body {
 .gearly-cursor[data-mode="interactive"] .gearly-cursor-ring {
   width: 38px;
   height: 38px;
-  background-color: rgba(198, 255, 61, 0.12);
-  border-color: rgba(198, 255, 61, 0.9);
+  background-color: rgba(245, 245, 245, 0.1);
+  border-color: rgba(245, 245, 245, 0.9);
   box-shadow:
-    0 0 18px rgba(198, 255, 61, 0.35),
-    inset 0 0 10px rgba(198, 255, 61, 0.12);
+    0 0 16px rgba(245, 245, 245, 0.25),
+    inset 0 0 10px rgba(245, 245, 245, 0.08);
 }
 
 .gearly-cursor[data-mode="drag"] .gearly-cursor-ring {
   width: 56px;
   height: 56px;
-  background-color: rgba(8, 9, 13, 0.82);
-  border-color: rgba(198, 255, 61, 0.88);
+  background-color: rgba(8, 9, 13, 0.85);
+  border-color: rgba(245, 245, 245, 0.85);
   box-shadow:
-    0 0 20px rgba(198, 255, 61, 0.3),
-    inset 0 0 12px rgba(198, 255, 61, 0.1);
+    0 0 18px rgba(245, 245, 245, 0.22),
+    inset 0 0 10px rgba(245, 245, 245, 0.08);
 }
 
 .gearly-cursor[data-pressed="true"] .gearly-cursor-ring {
@@ -162,21 +178,18 @@ body {
 }
 
 .gearly-rainbow-text {
-  background-image: linear-gradient(
-    90deg,
-    #ff4d6d 0%,
-    #ff9e00 16%,
-    #c6ff3d 33%,
-    #79dce8 50%,
-    #9d4edd 67%,
-    #f72585 84%,
-    #ff4d6d 100%
-  );
+  background-image: var(--rainbow-gradient);
   background-size: 200% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: gearly-rainbow-flow 6s linear infinite;
+  animation: gearly-rainbow-flow 7s linear infinite;
+}
+
+.gearly-rainbow-bg {
+  background-image: var(--rainbow-gradient);
+  background-size: 200% 100%;
+  animation: gearly-rainbow-flow 7s linear infinite;
 }
 
 .gearly-rainbow-text-paused {
@@ -190,7 +203,8 @@ body {
     transition: none !important;
   }
 
-  .gearly-rainbow-text {
+  .gearly-rainbow-text,
+  .gearly-rainbow-bg {
     animation: none !important;
     background-position: 50% 50%;
   }

@@ -170,7 +170,7 @@ export function CustomCursor() {
       className="gearly-cursor pointer-events-none fixed top-0 left-0 z-[9999] will-change-transform"
     >
       <div className="gearly-cursor-ring flex items-center justify-center rounded-full">
-        <span className="gearly-cursor-label font-mono text-[9px] font-semibold tracking-[0.18em] text-[#C6FF3D] uppercase select-none">
+        <span className="gearly-cursor-label font-mono text-[9px] font-semibold tracking-[0.18em] text-[#F5F5F5] uppercase select-none">
           DRAG
         </span>
       </div>

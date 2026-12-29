@@ -15,8 +15,8 @@ export interface LetterSwap3DProps {
  */
 export function LetterSwap3D({
   label,
-  defaultColorClass = "text-[#9297A3] motion-reduce:group-hover:text-[#C6FF3D]",
-  hoverColorClass = "text-[#C6FF3D]",
+  defaultColorClass = "text-[#9297A3] motion-reduce:group-hover:text-[#F5F5F5]",
+  hoverColorClass = "text-[#F5F5F5]",
   className,
 }: LetterSwap3DProps) {
   const characters = Array.from(label);

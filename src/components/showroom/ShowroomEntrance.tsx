@@ -144,10 +144,10 @@ export const ShowroomEntrance = memo(function ShowroomEntrance({
         />
       </mesh>
 
-      {/* Subtle cyan threshold floor strip */}
+      {/* Subtle white threshold floor strip */}
       <mesh position={[0, 0.006, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[2.5, 0.05]} />
-        <meshBasicMaterial color={SHOWROOM_COLORS.cyan} />
+        <meshBasicMaterial color={SHOWROOM_COLORS.white} />
       </mesh>
 
       {/* Double glass door assembly scaled cleanly to showroom proportions */}

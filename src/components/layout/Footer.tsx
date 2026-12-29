@@ -179,7 +179,7 @@ export function Footer() {
               href="/#"
               prefetch={false}
               aria-label="GEARLY Home"
-              className="inline-flex items-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6FF3D] focus-visible:ring-offset-4 focus-visible:ring-offset-[#08090D]"
+              className="inline-flex items-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5F5F5] focus-visible:ring-offset-4 focus-visible:ring-offset-[#08090D]"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -191,7 +191,7 @@ export function Footer() {
               />
             </Link>
 
-            <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#C6FF3D]">
+            <span className="gearly-rainbow-text font-mono text-xs uppercase tracking-[0.2em]">
               Gear Up. Game On.
             </span>
 
@@ -207,7 +207,7 @@ export function Footer() {
                   type="button"
                   aria-label={label}
                   title={`${label} (coming soon)`}
-                  className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/[0.1] bg-[#111319] text-[#9297A3] transition-[color,border-color,transform,background-color] duration-250 hover:-translate-y-0.5 hover:border-[#C6FF3D]/50 hover:bg-[#191C24] hover:text-[#C6FF3D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6FF3D]"
+                  className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/[0.12] bg-[#111319] text-[#A0A6B2] transition-[color,border-color,transform,background-color] duration-250 hover:-translate-y-0.5 hover:border-white/[0.45] hover:bg-[#191C24] hover:text-[#F5F5F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5F5F5]"
                 >
                   <Icon className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -231,7 +231,7 @@ export function Footer() {
                     href={item.href}
                     prefetch={false}
                     aria-label={item.label}
-                    className="group inline-flex cursor-pointer items-center rounded-sm py-0.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-[#C6FF3D] focus-visible:ring-offset-4 focus-visible:ring-offset-[#08090D]"
+                    className="group inline-flex cursor-pointer items-center rounded-sm py-0.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-[#F5F5F5] focus-visible:ring-offset-4 focus-visible:ring-offset-[#08090D]"
                   >
                     <LetterSwap3D label={item.label} />
                   </Link>
@@ -256,11 +256,11 @@ export function Footer() {
                     aria-disabled="true"
                     aria-label={label}
                     title="Coming soon"
-                    className="group inline-flex cursor-default items-center rounded-sm py-0.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-[#C6FF3D] focus-visible:ring-offset-4 focus-visible:ring-offset-[#08090D]"
+                    className="group inline-flex cursor-default items-center rounded-sm py-0.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-[#F5F5F5] focus-visible:ring-offset-4 focus-visible:ring-offset-[#08090D]"
                   >
                     <LetterSwap3D
                       label={label}
-                      defaultColorClass="text-[#9297A3]/80 motion-reduce:group-hover:text-[#C6FF3D]"
+                      defaultColorClass="text-[#9297A3]/80 motion-reduce:group-hover:text-[#F5F5F5]"
                     />
                   </span>
                 </li>
@@ -273,7 +273,7 @@ export function Footer() {
             data-footer-reveal
             className="flex flex-col gap-4 opacity-0 lg:col-span-3"
           >
-            <h2 className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-[#79DCE8]">
+            <h2 className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-[#F5F5F5]">
               STAY IN THE GAME
             </h2>
 
@@ -300,7 +300,7 @@ export function Footer() {
                   if (feedback) setFeedback(null);
                 }}
                 placeholder="you@example.com"
-                className="h-12 w-full rounded-full border border-white/[0.12] bg-[#111319] px-5 text-sm text-[#F5F5F5] placeholder:text-[#9297A3]/60 transition-[border-color,box-shadow,background-color] duration-250 focus:border-[#C6FF3D] focus:bg-[#141720] focus:outline-none focus:ring-2 focus:ring-[#C6FF3D]/25"
+                className="h-12 w-full rounded-full border border-white/[0.12] bg-[#111319] px-5 text-sm text-[#F5F5F5] placeholder:text-[#9297A3]/60 transition-[border-color,box-shadow,background-color] duration-250 focus:border-white/60 focus:bg-[#141720] focus:outline-none focus:ring-2 focus:ring-white/20"
               />
 
               <SpecularButton
@@ -318,7 +318,7 @@ export function Footer() {
                   className={
                     feedback.type === "error"
                       ? "text-xs text-rose-400"
-                      : "text-xs text-[#C6FF3D]"
+                      : "text-xs text-[#F5F5F5]"
                   }
                 >
                   {feedback.message}
@@ -336,7 +336,7 @@ export function Footer() {
           <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#9297A3]">
             © 2026 GEARLY. ALL RIGHTS RESERVED.
           </p>
-          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#C6FF3D]">
+          <p className="gearly-rainbow-text font-mono text-[11px] uppercase tracking-[0.18em]">
             GEAR UP. GAME ON.
           </p>
         </div>

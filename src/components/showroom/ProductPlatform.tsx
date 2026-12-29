@@ -47,20 +47,22 @@ const PODIUM_RING_FRAGMENT_SHADER = /* glsl */ `
 
   vec3 gearlyRainbow(float t) {
     float p = fract(t);
-    vec3 c0 = vec3(1.00, 0.30, 0.43); // #ff4d6d
-    vec3 c1 = vec3(1.00, 0.62, 0.00); // #ff9e00
-    vec3 c2 = vec3(0.78, 1.00, 0.24); // #c6ff3d
-    vec3 c3 = vec3(0.47, 0.86, 0.91); // #79dce8
-    vec3 c4 = vec3(0.62, 0.31, 0.87); // #9d4edd
-    vec3 c5 = vec3(0.97, 0.15, 0.52); // #f72585
+    vec3 c0 = vec3(1.00, 0.30, 0.35); // Red     #ff4d5a
+    vec3 c1 = vec3(1.00, 0.58, 0.18); // Orange  #ff942e
+    vec3 c2 = vec3(1.00, 0.85, 0.24); // Yellow  #ffd93d
+    vec3 c3 = vec3(0.22, 0.88, 0.48); // Green   #38e07b
+    vec3 c4 = vec3(0.23, 0.51, 0.96); // Blue    #3b82f6
+    vec3 c5 = vec3(0.39, 0.40, 0.95); // Indigo  #6366f1
+    vec3 c6 = vec3(0.66, 0.33, 0.97); // Violet  #a855f7
 
-    float s = p * 6.0;
+    float s = p * 7.0;
     if (s < 1.0) return mix(c0, c1, s);
     if (s < 2.0) return mix(c1, c2, s - 1.0);
     if (s < 3.0) return mix(c2, c3, s - 2.0);
     if (s < 4.0) return mix(c3, c4, s - 3.0);
     if (s < 5.0) return mix(c4, c5, s - 4.0);
-    return mix(c5, c0, s - 5.0);
+    if (s < 6.0) return mix(c5, c6, s - 5.0);
+    return mix(c6, c0, s - 6.0);
   }
 
   void main() {

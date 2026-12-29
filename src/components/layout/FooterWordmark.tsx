@@ -111,7 +111,7 @@ export function FooterWordmark() {
           onBlur={() => setIsActive(false)}
           aria-pressed={isActive}
           aria-label="GEARLY"
-          className="group relative inline-flex cursor-pointer items-center justify-center rounded-lg bg-transparent p-0 outline-none select-none focus-visible:ring-2 focus-visible:ring-[#C6FF3D] focus-visible:ring-offset-8 focus-visible:ring-offset-[#08090D]"
+          className="group relative inline-flex cursor-pointer items-center justify-center rounded-lg bg-transparent p-0 outline-none select-none focus-visible:ring-2 focus-visible:ring-[#F5F5F5] focus-visible:ring-offset-8 focus-visible:ring-offset-[#08090D]"
         >
           {/* Base Layer: Transparent interior with subtle dark grey outline */}
           <span

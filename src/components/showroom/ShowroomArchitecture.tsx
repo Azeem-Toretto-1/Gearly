@@ -5,6 +5,7 @@ import { Text, useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import {
+  RAINBOW_SPECTRUM,
   SHOWROOM_COLORS,
   SHOWROOM_LAYOUT,
   SHOWROOM_PROP_ASSETS,
@@ -132,13 +133,10 @@ export const ShowroomArchitecture = memo(function ShowroomArchitecture({
     const ctx = canvas.getContext("2d");
     if (ctx) {
       const grad = ctx.createLinearGradient(0, 0, 256, 0);
-      grad.addColorStop(0.0, "#ff4d6d");
-      grad.addColorStop(0.16, "#ff9e00");
-      grad.addColorStop(0.33, "#c6ff3d");
-      grad.addColorStop(0.5, "#79dce8");
-      grad.addColorStop(0.67, "#9d4edd");
-      grad.addColorStop(0.84, "#f72585");
-      grad.addColorStop(1.0, "#ff4d6d");
+      RAINBOW_SPECTRUM.forEach((color, idx) => {
+        grad.addColorStop(idx / RAINBOW_SPECTRUM.length, color);
+      });
+      grad.addColorStop(1.0, RAINBOW_SPECTRUM[0]);
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 256, 1);
     }
@@ -233,17 +231,17 @@ export const ShowroomArchitecture = memo(function ShowroomArchitecture({
       <mesh position={[-1.45, 0.004, -44]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[0.02, 88]} />
         <meshBasicMaterial
-          color={SHOWROOM_COLORS.cyan}
+          color={SHOWROOM_COLORS.white}
           transparent
-          opacity={0.24}
+          opacity={0.18}
         />
       </mesh>
       <mesh position={[1.45, 0.004, -44]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[0.02, 88]} />
         <meshBasicMaterial
-          color={SHOWROOM_COLORS.cyan}
+          color={SHOWROOM_COLORS.white}
           transparent
-          opacity={0.24}
+          opacity={0.18}
         />
       </mesh>
 
@@ -293,17 +291,17 @@ export const ShowroomArchitecture = memo(function ShowroomArchitecture({
           <mesh position={[-halfW + 0.18, corridorHeight / 2, zPos]}>
             <boxGeometry args={[0.03, 3.6, 0.04]} />
             <meshBasicMaterial
-              color={i % 2 === 0 ? SHOWROOM_COLORS.cyan : SHOWROOM_COLORS.lime}
+              color={RAINBOW_SPECTRUM[i % RAINBOW_SPECTRUM.length]}
               transparent
-              opacity={0.45}
+              opacity={0.42}
             />
           </mesh>
           <mesh position={[halfW - 0.18, corridorHeight / 2, zPos]}>
             <boxGeometry args={[0.03, 3.6, 0.04]} />
             <meshBasicMaterial
-              color={i % 2 === 0 ? SHOWROOM_COLORS.cyan : SHOWROOM_COLORS.lime}
+              color={RAINBOW_SPECTRUM[i % RAINBOW_SPECTRUM.length]}
               transparent
-              opacity={0.45}
+              opacity={0.42}
             />
           </mesh>
         </group>
@@ -341,14 +339,14 @@ export const ShowroomArchitecture = memo(function ShowroomArchitecture({
         />
       </instancedMesh>
 
-      {/* Instanced restrained electric-cyan ceiling light strips */}
+      {/* Instanced crisp white architectural ceiling light strips */}
       <instancedMesh
         ref={lightStripRef}
         args={[undefined, undefined, ribCount]}
         frustumCulled={false}
       >
         <boxGeometry args={[4.6, 0.03, 0.06]} />
-        <meshBasicMaterial color={SHOWROOM_COLORS.cyan} />
+        <meshBasicMaterial color={SHOWROOM_COLORS.white} />
       </instancedMesh>
 
       {/* Reception, Lounge, Gallery Props & Wall Art */}
@@ -578,7 +576,7 @@ export const ShowroomArchitecture = memo(function ShowroomArchitecture({
           position={[0, -0.58, 0.28]}
           fontSize={0.18}
           letterSpacing={0.28}
-          color={SHOWROOM_COLORS.lime}
+          color={SHOWROOM_COLORS.white}
           anchorX="center"
           anchorY="middle"
         >
