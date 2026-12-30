@@ -66,7 +66,7 @@ Every surface follows a unified **Dark × White × Rainbow** aesthetic: deep obs
 Staged opening sequence with floating pill navigation, shader-native prismatic rainbow `LightRays`, white `Oxanium` + `Corinthia` typography, and traveling rainbow star-border CTA.
 
 <p align="center">
-  <img src="./Screenshots/Hero.png" width="100%" alt="GEARLY Hero" />
+  <img src="./Screenshots/hero-v2.jpg" width="100%" alt="GEARLY Hero" />
 </p>
 
 ### 2. Welcome & Entrance
@@ -74,7 +74,7 @@ Staged opening sequence with floating pill navigation, shader-native prismatic r
 Centered `"WELCOME TO GEARLY"` reveal featuring animated rainbow `GEARLY` typography and rainbow divider as the showroom and double glass doors emerge behind it.
 
 <p align="center">
-  <img src="./Screenshots/Welcome%20%26%20Entrance.png" width="100%" alt="GEARLY Welcome and Entrance" />
+  <img src="./Screenshots/welcome-entrance-v2.jpg" width="100%" alt="GEARLY Welcome and Entrance" />
 </p>
 
 ### 3. Showroom
@@ -82,7 +82,7 @@ Centered `"WELCOME TO GEARLY"` reveal featuring animated rainbow `GEARLY` typogr
 Dark obsidian luxury gallery outfitted with slatted walls, layered rainbow pilasters, procedural basalt tile flooring, functional reception desk, ceiling coffers, decorative plants, and six unique framed Wall Art 3D paintings.
 
 <p align="center">
-  <img src="./Screenshots/Showroom.png" width="100%" alt="GEARLY 3D Showroom" />
+  <img src="./Screenshots/showroom-v2.jpg" width="100%" alt="GEARLY 3D Showroom" />
 </p>
 
 ### 4. Product Showcase
@@ -90,7 +90,7 @@ Dark obsidian luxury gallery outfitted with slatted walls, layered rainbow pilas
 Six dedicated hardware platforms with animated rainbow GLSL perimeter rings, forward-facing camera orbits, animated 3D connector callouts, and damped drag-to-inspect rotation.
 
 <p align="center">
-  <img src="./Screenshots/Product%20Showcase.png" width="100%" alt="GEARLY Product Showcase" />
+  <img src="./Screenshots/product-showcase-v2.jpg" width="100%" alt="GEARLY Product Showcase" />
 </p>
 
 ### 5. GEARLY Ending
@@ -98,7 +98,7 @@ Six dedicated hardware platforms with animated rainbow GLSL perimeter rings, for
 Symmetrical VIP lounge framing and stepped architectural brand wall featuring the monolithic animated rainbow `GEARLY` wordmark, flowing into the oversized cursor-spotlight hover wordmark and footer.
 
 <p align="center">
-  <img src="./Screenshots/Gealry%20Ending.png" width="100%" alt="GEARLY Ending" />
+  <img src="./Screenshots/gearly-ending-v2.jpg" width="100%" alt="GEARLY Ending" />
 </p>
 
 ### 6. Responsive Experience
@@ -106,7 +106,7 @@ Symmetrical VIP lounge framing and stepped architectural brand wall featuring th
 Adaptive mobile GPU rendering (`dpr={[1, 1]}`), compact 3D callout framing, vertical-scroll-safe touch drag controls, and animated mobile drawer transitions across desktop, tablet, and mobile viewports.
 
 <p align="center">
-  <img src="./Screenshots/Responsive%20Experience.png" width="100%" alt="GEARLY Responsive Experience" />
+  <img src="./Screenshots/responsive-v2.png" width="340" alt="GEARLY Responsive Mobile Experience" />
 </p>
 
 ---
