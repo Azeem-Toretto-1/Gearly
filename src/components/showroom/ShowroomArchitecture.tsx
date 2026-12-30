@@ -574,6 +574,105 @@ export const ShowroomArchitecture = memo(function ShowroomArchitecture({
           targetSize={1.7}
         />
 
+        {/* Ending Area — Symmetrical Luxury Gaming Lounges & Brand Wall Framing */}
+        <ShowroomProp
+          url={SHOWROOM_PROP_ASSETS.ceilingLight}
+          position={[0, corridorHeight - 0.52, -88.2]}
+          targetSize={0.62}
+        />
+
+        {/* Left VIP Lounge (clear of central camera path x in [-2.8, +2.8]) */}
+        <ShowroomProp
+          url={SHOWROOM_PROP_ASSETS.loungeCouch}
+          position={[-4.85, 0, -86.6]}
+          rotation={[0, Math.PI / 2, 0]}
+          targetSize={2.25}
+        />
+        <ShowroomProp
+          url={SHOWROOM_PROP_ASSETS.coffeeTable}
+          position={[-3.45, 0, -86.6]}
+          targetSize={1.08}
+        />
+        <ShowroomProp
+          url={SHOWROOM_PROP_ASSETS.tableLaptop}
+          position={[-3.45, 0.544, -86.6]}
+          rotation={[0, Math.PI / 2, 0]}
+          targetSize={0.48}
+        />
+        <ShowroomProp
+          url={SHOWROOM_PROP_ASSETS.rugRect}
+          position={[-4.15, 0.012, -86.6]}
+          rotation={[-Math.PI / 2, 0, 0]}
+          targetSize={2.95}
+        />
+        <ShowroomProp
+          url={SHOWROOM_PROP_ASSETS.plantLow}
+          position={[-5.2, 0, -84.2]}
+          targetSize={1.1}
+        />
+
+        {/* Right VIP Lounge (mirrors left for balanced flagship symmetry) */}
+        <ShowroomProp
+          url={SHOWROOM_PROP_ASSETS.loungeCouch}
+          position={[4.85, 0, -86.6]}
+          rotation={[0, -Math.PI / 2, 0]}
+          targetSize={2.25}
+        />
+        <ShowroomProp
+          url={SHOWROOM_PROP_ASSETS.coffeeTable}
+          position={[3.45, 0, -86.6]}
+          targetSize={1.08}
+        />
+        <ShowroomProp
+          url={SHOWROOM_PROP_ASSETS.tableLaptop}
+          position={[3.45, 0.544, -86.6]}
+          rotation={[0, -Math.PI / 2, 0]}
+          targetSize={0.48}
+        />
+        <ShowroomProp
+          url={SHOWROOM_PROP_ASSETS.rugRect}
+          position={[4.15, 0.012, -86.6]}
+          rotation={[-Math.PI / 2, 0, 0]}
+          targetSize={2.95}
+        />
+        <ShowroomProp
+          url={SHOWROOM_PROP_ASSETS.plantLow}
+          position={[5.2, 0, -84.2]}
+          targetSize={1.1}
+        />
+
+        {/* Symmetrical Brand Wall Flanking Decor */}
+        <ShowroomProp
+          url={SHOWROOM_PROP_ASSETS.plantTall}
+          position={[-4.55, 0, -90.6]}
+          targetSize={1.8}
+        />
+        <ShowroomProp
+          url={SHOWROOM_PROP_ASSETS.plantTall}
+          position={[4.55, 0, -90.6]}
+          targetSize={1.8}
+        />
+        <ShowroomProp
+          url={SHOWROOM_PROP_ASSETS.lightFloor}
+          position={[-5.55, 0, -90.4]}
+          targetSize={1.85}
+        />
+        <ShowroomProp
+          url={SHOWROOM_PROP_ASSETS.lightFloor}
+          position={[5.55, 0, -90.4]}
+          targetSize={1.85}
+        />
+        <ShowroomProp
+          url={SHOWROOM_PROP_ASSETS.lightIcosahedron}
+          position={[-3.35, 0, -90.5]}
+          targetSize={0.62}
+        />
+        <ShowroomProp
+          url={SHOWROOM_PROP_ASSETS.lightIcosahedron}
+          position={[3.35, 0, -90.5]}
+          targetSize={0.62}
+        />
+
         {/* Actual Wall Art Paintings from Supplied Assets */}
         {GALLERY_PAINTINGS.map((art, i) => (
           <ShowroomProp
@@ -595,6 +694,64 @@ export const ShowroomArchitecture = memo(function ShowroomArchitecture({
             color={SHOWROOM_COLORS.charcoal}
             roughness={0.55}
             metalness={0.35}
+          />
+        </mesh>
+
+        {/* Subtle stepped vertical architectural wings framing the focal plaque */}
+        {[-4.55, 4.55].map((x) => (
+          <mesh key={`wing-inner-${x}`} position={[x, 0, 0.24]}>
+            <boxGeometry args={[0.55, corridorHeight - 0.6, 0.12]} />
+            <meshStandardMaterial
+              color={SHOWROOM_COLORS.surface}
+              roughness={0.42}
+              metalness={0.58}
+            />
+          </mesh>
+        ))}
+        {[-5.25, 5.25].map((x) => (
+          <mesh key={`wing-outer-${x}`} position={[x, 0, 0.21]}>
+            <boxGeometry args={[0.35, corridorHeight - 0.9, 0.08]} />
+            <meshStandardMaterial
+              color={SHOWROOM_COLORS.surface}
+              roughness={0.48}
+              metalness={0.45}
+            />
+          </mesh>
+        ))}
+
+        {/* Restrained vertical white cove accent strips framing the brand plaque */}
+        <mesh position={[-4.02, 0.15, 0.25]}>
+          <boxGeometry args={[0.025, 2.7, 0.03]} />
+          <meshBasicMaterial
+            color={SHOWROOM_COLORS.white}
+            transparent
+            opacity={0.72}
+          />
+        </mesh>
+        <mesh position={[4.02, 0.15, 0.25]}>
+          <boxGeometry args={[0.025, 2.7, 0.03]} />
+          <meshBasicMaterial
+            color={SHOWROOM_COLORS.white}
+            transparent
+            opacity={0.72}
+          />
+        </mesh>
+
+        {/* Low horizontal dark plinth console grounding the GEARLY brand wall */}
+        <mesh position={[0, -corridorHeight / 2 + 0.22, 0.55]}>
+          <boxGeometry args={[6.4, 0.44, 0.72]} />
+          <meshStandardMaterial
+            color={SHOWROOM_COLORS.surface}
+            roughness={0.32}
+            metalness={0.62}
+          />
+        </mesh>
+        <mesh position={[0, -corridorHeight / 2 + 0.445, 0.9]}>
+          <boxGeometry args={[6.1, 0.015, 0.02]} />
+          <meshBasicMaterial
+            color={SHOWROOM_COLORS.white}
+            transparent
+            opacity={0.5}
           />
         </mesh>
 
