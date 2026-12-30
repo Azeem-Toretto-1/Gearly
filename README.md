@@ -19,7 +19,7 @@
 <br />
 
 <p align="center">
-  <a href="https://gearlyofficial.netlify.app/">
+  <a href="https://gearlyofficial.vercel.app">
     <img src="https://img.shields.io/badge/🚀_LIVE_DEMO-F5F5F5?style=for-the-badge&labelColor=08090D" alt="Live Demo" />
   </a>
   <a href="https://github.com/Azeem-Toretto-1/Gearly">
@@ -34,7 +34,7 @@
   <img src="https://img.shields.io/badge/Three.js-0.188-08090D?style=flat-square&logo=threedotjs" alt="Three.js" />
   <img src="https://img.shields.io/badge/GSAP-3.15-38E07B?style=flat-square&logo=greensock&logoColor=black" alt="GSAP" />
   <img src="https://img.shields.io/badge/Tailwind_CSS-4.3-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
-  <img src="https://img.shields.io/badge/Netlify-Deployed-00C7B7?style=flat-square&logo=netlify&logoColor=white" alt="Netlify" />
+  <img src="https://img.shields.io/badge/Vercel-Deployed-08090D?style=flat-square&logo=vercel&logoColor=white" alt="Vercel" />
 </p>
 
 ---
@@ -53,7 +53,8 @@ Every surface follows a unified **Dark × White × Rainbow** aesthetic: deep obs
 
 ## 🎬 Live Demo & Repository
 
-- 🌐 **Live Website:** https://gearlyofficial.netlify.app/
+- 🌐 **Live Website (Primary — Vercel):** https://gearlyofficial.vercel.app
+- 🔁 **Backup Deployment (Netlify):** https://gearlyofficial.netlify.app/
 - 💻 **GitHub Repository:** https://github.com/Azeem-Toretto-1/Gearly
 
 ---
@@ -164,7 +165,7 @@ Adaptive mobile GPU rendering (`dpr={[1, 1]}`), compact 3D callout framing, vert
 | **Scrolling** | Lenis `1.3.32` |
 | **Audio** | Web Audio API (zero external audio assets) |
 | **Icons** | Lucide React `1.96.0` |
-| **Deployment** | Netlify (`https://gearlyofficial.netlify.app/`) |
+| **Deployment** | Vercel (`https://gearlyofficial.vercel.app`) · Backup: Netlify (`https://gearlyofficial.netlify.app/`) |
 
 ---
 
@@ -279,7 +280,7 @@ npm run start
   <a href="https://github.com/Azeem-Toretto-1">
     <img src="https://img.shields.io/badge/GitHub-Azeem--Toretto--1-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub Profile" />
   </a>
-  <a href="https://gearlyofficial.netlify.app/">
+  <a href="https://gearlyofficial.vercel.app">
     <img src="https://img.shields.io/badge/Live_Demo-GEARLY-F5F5F5?style=for-the-badge&logo=googlechrome&logoColor=08090D" alt="Live Demo" />
   </a>
 </p>
