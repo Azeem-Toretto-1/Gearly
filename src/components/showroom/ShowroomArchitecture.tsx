@@ -170,6 +170,95 @@ export const ShowroomArchitecture = memo(function ShowroomArchitecture({
 }: ShowroomArchitectureProps) {
   const ribMeshRef = useRef<THREE.InstancedMesh>(null);
   const lightStripRef = useRef<THREE.InstancedMesh>(null);
+  const wallSlatRef = useRef<THREE.InstancedMesh>(null);
+
+  const floorTextures = useMemo(() => {
+    const size = 512;
+    const colorCanvas = document.createElement("canvas");
+    colorCanvas.width = size;
+    colorCanvas.height = size;
+    const cctx = colorCanvas.getContext("2d");
+
+    const roughCanvas = document.createElement("canvas");
+    roughCanvas.width = size;
+    roughCanvas.height = size;
+    const rctx = roughCanvas.getContext("2d");
+
+    if (cctx && rctx) {
+      // Base dark architectural basalt tone
+      cctx.fillStyle = "#0a0c12";
+      cctx.fillRect(0, 0, size, size);
+      rctx.fillStyle = "#6e6e6e";
+      rctx.fillRect(0, 0, size, size);
+
+      // Large-format 2x2 stone panel grid with subtle per-tile tonal variation
+      const tiles = 2;
+      const tile = size / tiles;
+      const colorShades = ["#0c0e15", "#090b10", "#0b0d14", "#0d1018"];
+      const roughShades = ["#5e5e5e", "#767676", "#6a6a6a", "#626262"];
+
+      for (let ty = 0; ty < tiles; ty++) {
+        for (let tx = 0; tx < tiles; tx++) {
+          const idx = ty * tiles + tx;
+          cctx.fillStyle = colorShades[idx];
+          cctx.fillRect(tx * tile + 2, ty * tile + 2, tile - 4, tile - 4);
+          rctx.fillStyle = roughShades[idx];
+          rctx.fillRect(tx * tile + 2, ty * tile + 2, tile - 4, tile - 4);
+
+          // Very faint mineral grain lines for luxury slate feel
+          cctx.fillStyle = "rgba(255,255,255,0.012)";
+          for (let g = 0; g < 6; g++) {
+            const gy = ty * tile + 24 + ((idx * 31 + g * 41) % (tile - 48));
+            cctx.fillRect(tx * tile + 6, gy, tile - 12, 1);
+          }
+        }
+      }
+
+      // Crisp dark matte recessed grout seams
+      cctx.strokeStyle = "#050609";
+      cctx.lineWidth = 4;
+      rctx.strokeStyle = "#d9d9d9";
+      rctx.lineWidth = 5;
+      for (let i = 0; i <= tiles; i++) {
+        const pos = i * tile;
+        cctx.beginPath();
+        cctx.moveTo(pos, 0);
+        cctx.lineTo(pos, size);
+        cctx.moveTo(0, pos);
+        cctx.lineTo(size, pos);
+        cctx.stroke();
+
+        rctx.beginPath();
+        rctx.moveTo(pos, 0);
+        rctx.lineTo(pos, size);
+        rctx.moveTo(0, pos);
+        rctx.lineTo(size, pos);
+        rctx.stroke();
+      }
+    }
+
+    const map = new THREE.CanvasTexture(colorCanvas);
+    map.wrapS = THREE.RepeatWrapping;
+    map.wrapT = THREE.RepeatWrapping;
+    map.repeat.set(5, 26);
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.anisotropy = 4;
+
+    const roughnessMap = new THREE.CanvasTexture(roughCanvas);
+    roughnessMap.wrapS = THREE.RepeatWrapping;
+    roughnessMap.wrapT = THREE.RepeatWrapping;
+    roughnessMap.repeat.set(5, 26);
+    roughnessMap.anisotropy = 4;
+
+    return { map, roughnessMap };
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      floorTextures.map.dispose();
+      floorTextures.roughnessMap.dispose();
+    };
+  }, [floorTextures]);
 
   const wordmarkTexture = useMemo(() => {
     const canvas = document.createElement("canvas");
@@ -241,6 +330,29 @@ export const ShowroomArchitecture = memo(function ShowroomArchitecture({
     return list;
   }, [corridorHeight, ribCount, ribSpacingZ, ribStartZ]);
 
+  // Instanced vertical architectural wall slats lining wide bays outside painting niches
+  const wallSlatMatrices = useMemo(() => {
+    const dummy = new THREE.Object3D();
+    const list: THREE.Matrix4[] = [];
+    const halfWallX = corridorWidth / 2 - 0.16;
+    for (let z = -3; z >= -89; z -= 1.2) {
+      for (const side of [-1, 1]) {
+        const isBehindPainting = GALLERY_PAINTINGS.some(
+          (art) =>
+            Math.sign(art.position[0]) === side &&
+            Math.abs(art.position[2] - z) < 2.2
+        );
+        if (isBehindPainting) continue;
+        dummy.position.set(side * halfWallX, corridorHeight / 2, z);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        list.push(dummy.matrix.clone());
+      }
+    }
+    return list;
+  }, [corridorWidth, corridorHeight]);
+
   useEffect(() => {
     if (ribMeshRef.current) {
       ribMatrices.forEach((m, idx) => ribMeshRef.current!.setMatrixAt(idx, m));
@@ -252,13 +364,19 @@ export const ShowroomArchitecture = memo(function ShowroomArchitecture({
       );
       lightStripRef.current.instanceMatrix.needsUpdate = true;
     }
-  }, [ribMatrices, stripMatrices]);
+    if (wallSlatRef.current) {
+      wallSlatMatrices.forEach((m, idx) =>
+        wallSlatRef.current!.setMatrixAt(idx, m)
+      );
+      wallSlatRef.current.instanceMatrix.needsUpdate = true;
+    }
+  }, [ribMatrices, stripMatrices, wallSlatMatrices]);
 
   const halfW = corridorWidth / 2;
 
   return (
     <group name="showroom-architecture">
-      {/* Dark polished obsidian floor */}
+      {/* Large-format dark architectural basalt floor with controlled reflections */}
       <mesh
         position={[0, 0, floorCenterZ]}
         rotation={[-Math.PI / 2, 0, 0]}
@@ -266,11 +384,29 @@ export const ShowroomArchitecture = memo(function ShowroomArchitecture({
       >
         <planeGeometry args={[corridorWidth + 10, floorLength]} />
         <meshStandardMaterial
-          color={SHOWROOM_COLORS.obsidian}
-          roughness={0.2}
-          metalness={0.58}
+          map={floorTextures.map}
+          roughnessMap={floorTextures.roughnessMap}
+          color="#ffffff"
+          roughness={0.55}
+          metalness={0.42}
         />
       </mesh>
+
+      {/* Subtle architectural floor bay dividers aligned to structural pilasters */}
+      {[-11, -23, -35, -47, -59, -71, -83].map((zPos) => (
+        <mesh
+          key={`floor-div-${zPos}`}
+          position={[0, 0.003, zPos]}
+          rotation={[-Math.PI / 2, 0, 0]}
+        >
+          <planeGeometry args={[corridorWidth - 0.6, 0.04]} />
+          <meshStandardMaterial
+            color="#202533"
+            roughness={0.38}
+            metalness={0.68}
+          />
+        </mesh>
+      ))}
 
       {/* Restrained central corridor guide trim */}
       <mesh position={[-1.45, 0.004, -44]} rotation={[-Math.PI / 2, 0, 0]}>
@@ -308,49 +444,145 @@ export const ShowroomArchitecture = memo(function ShowroomArchitecture({
         />
       </mesh>
 
-      {/* Subtle angled architectural wall pilasters & indirect cove strips */}
-      {[-11, -23, -35, -47, -59, -71, -83].map((zPos, i) => (
-        <group key={`alcove-${zPos}`}>
-          <mesh
-            position={[-halfW + 0.35, corridorHeight / 2, zPos]}
-            rotation={[0, 0.16, 0]}
-          >
-            <boxGeometry args={[0.42, corridorHeight, 2.0]} />
+      {/* Continuous grounded baseboards & upper shadow-gap fascias */}
+      {[-1, 1].map((side) => (
+        <group key={`wall-trim-${side}`}>
+          <mesh position={[side * (halfW - 0.16), 0.14, -46]}>
+            <boxGeometry args={[0.08, 0.28, 94]} />
             <meshStandardMaterial
-              color={SHOWROOM_COLORS.surface}
-              roughness={0.5}
-              metalness={0.45}
+              color={SHOWROOM_COLORS.obsidian}
+              roughness={0.34}
+              metalness={0.68}
             />
           </mesh>
-          <mesh
-            position={[halfW - 0.35, corridorHeight / 2, zPos]}
-            rotation={[0, -0.16, 0]}
-          >
-            <boxGeometry args={[0.42, corridorHeight, 2.0]} />
+          <mesh position={[side * (halfW - 0.16), corridorHeight - 0.18, -46]}>
+            <boxGeometry args={[0.08, 0.36, 94]} />
             <meshStandardMaterial
-              color={SHOWROOM_COLORS.surface}
-              roughness={0.5}
-              metalness={0.45}
-            />
-          </mesh>
-          <mesh position={[-halfW + 0.18, corridorHeight / 2, zPos]}>
-            <boxGeometry args={[0.03, 3.6, 0.04]} />
-            <meshBasicMaterial
-              color={RAINBOW_SPECTRUM[i % RAINBOW_SPECTRUM.length]}
-              transparent
-              opacity={0.42}
-            />
-          </mesh>
-          <mesh position={[halfW - 0.18, corridorHeight / 2, zPos]}>
-            <boxGeometry args={[0.03, 3.6, 0.04]} />
-            <meshBasicMaterial
-              color={RAINBOW_SPECTRUM[i % RAINBOW_SPECTRUM.length]}
-              transparent
-              opacity={0.42}
+              color={SHOWROOM_COLORS.obsidian}
+              roughness={0.42}
+              metalness={0.55}
             />
           </mesh>
         </group>
       ))}
+
+      {/* Instanced vertical architectural wall slats across wide sections */}
+      <instancedMesh
+        ref={wallSlatRef}
+        args={[undefined, undefined, wallSlatMatrices.length]}
+        frustumCulled={false}
+      >
+        <boxGeometry args={[0.06, corridorHeight - 0.72, 0.12]} />
+        <meshStandardMaterial
+          color="#161922"
+          roughness={0.52}
+          metalness={0.42}
+        />
+      </instancedMesh>
+
+      {/* Recessed gallery wall panels framing each existing Wall Art painting */}
+      {GALLERY_PAINTINGS.map((art, i) => {
+        const side = Math.sign(art.position[0]);
+        return (
+          <group key={`niche-${i}`} position={[side * (halfW - 0.15), 2.35, art.position[2]]}>
+            <mesh>
+              <boxGeometry args={[0.05, 3.25, 2.85]} />
+              <meshStandardMaterial
+                color={SHOWROOM_COLORS.obsidian}
+                roughness={0.46}
+                metalness={0.48}
+              />
+            </mesh>
+            {/* Subtle horizontal architectural top & bottom framing rails */}
+            <mesh position={[-side * 0.035, 1.62, 0]}>
+              <boxGeometry args={[0.03, 0.04, 2.85]} />
+              <meshStandardMaterial
+                color="#252a38"
+                roughness={0.32}
+                metalness={0.72}
+              />
+            </mesh>
+            <mesh position={[-side * 0.035, -1.62, 0]}>
+              <boxGeometry args={[0.03, 0.04, 2.85]} />
+              <meshStandardMaterial
+                color="#252a38"
+                roughness={0.32}
+                metalness={0.72}
+              />
+            </mesh>
+            {/* Hairline overhead gallery accent wash strip */}
+            <mesh position={[-side * 0.042, 1.54, 0]}>
+              <boxGeometry args={[0.015, 0.018, 1.6]} />
+              <meshBasicMaterial
+                color={SHOWROOM_COLORS.white}
+                transparent
+                opacity={0.52}
+              />
+            </mesh>
+          </group>
+        );
+      })}
+
+      {/* Layered architectural pilasters with collars & visible rainbow accent grooves */}
+      {[-11, -23, -35, -47, -59, -71, -83].map((zPos, i) => {
+        const accent = RAINBOW_SPECTRUM[i % RAINBOW_SPECTRUM.length];
+        return (
+          <group key={`alcove-${zPos}`}>
+            {[-1, 1].map((side) => (
+              <group
+                key={`pilaster-${side}`}
+                position={[side * (halfW - 0.35), corridorHeight / 2, zPos]}
+                rotation={[0, -side * 0.16, 0]}
+              >
+                {/* Structural core cladding */}
+                <mesh>
+                  <boxGeometry args={[0.42, corridorHeight, 2.0]} />
+                  <meshStandardMaterial
+                    color={SHOWROOM_COLORS.surface}
+                    roughness={0.48}
+                    metalness={0.48}
+                  />
+                </mesh>
+                {/* Recessed inner vertical fascia panel */}
+                <mesh position={[-side * 0.22, 0, 0]}>
+                  <boxGeometry args={[0.04, corridorHeight - 0.72, 1.35]} />
+                  <meshStandardMaterial
+                    color={SHOWROOM_COLORS.obsidian}
+                    roughness={0.36}
+                    metalness={0.62}
+                  />
+                </mesh>
+                {/* Grounded brushed-metal base collar & upper capital */}
+                <mesh position={[-side * 0.02, -corridorHeight / 2 + 0.16, 0]}>
+                  <boxGeometry args={[0.48, 0.32, 2.08]} />
+                  <meshStandardMaterial
+                    color="#1d2230"
+                    roughness={0.32}
+                    metalness={0.72}
+                  />
+                </mesh>
+                <mesh position={[-side * 0.02, corridorHeight / 2 - 0.16, 0]}>
+                  <boxGeometry args={[0.48, 0.32, 2.08]} />
+                  <meshStandardMaterial
+                    color="#1d2230"
+                    roughness={0.32}
+                    metalness={0.72}
+                  />
+                </mesh>
+                {/* Visible integrated vertical rainbow accent groove */}
+                <mesh position={[-side * 0.25, 0, 0]}>
+                  <boxGeometry args={[0.02, 3.8, 0.032]} />
+                  <meshBasicMaterial
+                    color={accent}
+                    transparent
+                    opacity={0.72}
+                  />
+                </mesh>
+              </group>
+            ))}
+          </group>
+        );
+      })}
 
       {/* Dark matte ceiling slab + central coffer recess */}
       <mesh position={[0, corridorHeight, -46]} rotation={[Math.PI / 2, 0, 0]}>
