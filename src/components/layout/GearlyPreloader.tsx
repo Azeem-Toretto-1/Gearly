@@ -29,7 +29,8 @@ const MIN_CINEMATIC_MS = 1850;
  * - Smoothly fades out into the existing Navbar -> LightRays -> Hero sequence
  */
 export function GearlyPreloader() {
-  const { isPreloaderComplete, markPreloaderComplete } = useIntroSequence();
+  const { isIntroComplete, isPreloaderComplete, markPreloaderComplete } =
+    useIntroSequence();
   const prefersReducedMotion = useReducedMotion();
 
   const [displayPct, setDisplayPct] = useState(0);
@@ -43,16 +44,16 @@ export function GearlyPreloader() {
 
   // Cycle the 6 real showroom product names smoothly left-to-right
   useEffect(() => {
-    if (isPreloaderComplete || prefersReducedMotion) return;
+    if (!isIntroComplete || isPreloaderComplete || prefersReducedMotion) return;
     const interval = window.setInterval(() => {
       setActiveSlideIdx((prev) => (prev + 1) % PRELOADER_LINEUP.length);
     }, 360);
     return () => window.clearInterval(interval);
-  }, [isPreloaderComplete, prefersReducedMotion]);
+  }, [isIntroComplete, isPreloaderComplete, prefersReducedMotion]);
 
   // Real critical-asset loading tracker with graceful fallback & safety timeout
   useEffect(() => {
-    if (isPreloaderComplete) return;
+    if (!isIntroComplete || isPreloaderComplete) return;
 
     const controller = new AbortController();
     const startTime = performance.now();
@@ -200,9 +201,14 @@ export function GearlyPreloader() {
       window.clearTimeout(exitTimer);
       window.cancelAnimationFrame(rafId);
     };
-  }, [isPreloaderComplete, markPreloaderComplete, prefersReducedMotion]);
+  }, [
+    isIntroComplete,
+    isPreloaderComplete,
+    markPreloaderComplete,
+    prefersReducedMotion,
+  ]);
 
-  if (isPreloaderComplete) return null;
+  if (!isIntroComplete || isPreloaderComplete) return null;
 
   const currentProduct = PRELOADER_LINEUP[activeSlideIdx];
 
