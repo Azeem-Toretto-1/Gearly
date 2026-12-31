@@ -19,6 +19,11 @@ const structuredData = {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
       name: SITE_CONFIG.name,
+      alternateName: [
+        SITE_CONFIG.alternateName,
+        "GEARLY Gaming",
+        "GEARLY Gaming Showroom",
+      ],
       url: SITE_URL,
       logo: {
         "@type": "ImageObject",
@@ -27,13 +32,16 @@ const structuredData = {
         height: 512,
       },
       slogan: SITE_CONFIG.tagline,
+      sameAs: [SITE_CONFIG.githubUrl],
     },
     {
       "@type": "WebSite",
       "@id": `${SITE_URL}/#website`,
       url: SITE_URL,
       name: SITE_CONFIG.name,
+      alternateName: SITE_CONFIG.alternateName,
       description: SITE_CONFIG.description,
+      inLanguage: "en-US",
       publisher: {
         "@id": `${SITE_URL}/#organization`,
       },
@@ -48,6 +56,23 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
+      {/* Server-rendered semantic summary so search crawlers index core brand content independently of WebGL */}
+      <section aria-label="About GEARLY" className="sr-only">
+        <h1>GEARLY — Official 3D Gaming Showroom</h1>
+        <p>
+          Gear Up. Game On. Discover GEARLY, an immersive 3D gaming showroom
+          featuring gaming PCs, PlayStation 5, gaming keyboards, gaming mice,
+          Xbox consoles, Xbox controllers, and gaming accessories.
+        </p>
+        <ul>
+          <li>Gaming PC — Smoked tempered glass flagship desktop rig</li>
+          <li>PlayStation 5 — Next-generation 4K console showcase</li>
+          <li>Gaming Keyboard — Low-latency mechanical keyboard</li>
+          <li>Gaming Mouse — Ergonomic competitive optical mouse</li>
+          <li>Xbox &amp; PlayStation — Iconic console heritage showcase</li>
+          <li>Xbox Controller — Precision wireless gaming controller</li>
+        </ul>
+      </section>
       <ShowroomExperience />
       <FooterWordmark />
       <Footer />

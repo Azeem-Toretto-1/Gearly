@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Inter, Oxanium } from "next/font/google";
 import { IntroSequenceProvider } from "@/components/animations/IntroSequenceProvider";
 import { SmoothScrollProvider } from "@/components/animations/SmoothScrollProvider";
@@ -26,8 +26,19 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#08090D",
+  colorScheme: "dark",
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  applicationName: SITE_CONFIG.name,
+  creator: SITE_CONFIG.name,
+  publisher: SITE_CONFIG.name,
+  authors: [{ name: "Azeem Malik", url: "https://github.com/Azeem-Toretto-1" }],
   title: {
     default: SITE_CONFIG.title,
     template: `%s | ${SITE_CONFIG.name}`,

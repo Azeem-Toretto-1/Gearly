@@ -9,7 +9,7 @@ const rawSiteUrl =
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL.trim()}`
     : "") ||
   (process.env.NODE_ENV === "production"
-    ? "https://gearlyofficial.netlify.app"
+    ? "https://gearlyofficial.vercel.app"
     : "");
 
 export const IS_SITE_URL_CONFIGURED = Boolean(rawSiteUrl);
@@ -17,35 +17,39 @@ export const IS_SITE_URL_CONFIGURED = Boolean(rawSiteUrl);
 /**
  * Centralized deployment origin for metadataBase, canonical URLs, sitemap.xml,
  * robots.txt, and JSON-LD. Set NEXT_PUBLIC_SITE_URL in your deployment
- * environment before going live.
+ * environment to override the default production domain.
  */
-export const SITE_URL = (rawSiteUrl || "http://localhost:3000").replace(
+export const SITE_URL = (rawSiteUrl || "https://gearlyofficial.vercel.app").replace(
   /\/+$/,
   ""
 );
 
 export const SITE_CONFIG = {
   name: "GEARLY",
+  alternateName: "GEARLY Official",
   tagline: "Gear Up. Game On.",
-  title: "GEARLY | Premium Gaming PCs & Accessories",
+  title: "GEARLY | Official Gaming Showroom — Gear Up. Game On.",
   description:
-    "Explore GEARLY for precision-engineered gaming PCs, PlayStation 5 and Xbox consoles, mechanical keyboards, gaming mice, and controllers in an interactive 3D showcase.",
+    "Discover GEARLY, an immersive 3D gaming showroom featuring gaming PCs, PlayStation, Xbox, keyboards, mice and gaming accessories. Explore gaming gear in a whole new way.",
   keywords: [
     "GEARLY",
+    "GEARLY Official",
+    "GEARLY Gaming",
+    "GEARLY Gaming Showroom",
+    "3D gaming showroom",
     "gaming PCs",
+    "PlayStation",
+    "Xbox",
+    "gaming keyboards",
+    "gaming mice",
     "gaming accessories",
-    "custom gaming PC",
-    "mechanical gaming keyboard",
-    "gaming mouse",
-    "PlayStation 5",
-    "Xbox controller",
-    "3D gaming hardware",
   ],
+  githubUrl: "https://github.com/Azeem-Toretto-1/Gearly",
   ogImage: {
     url: "/og-image.png",
     width: 1200,
     height: 630,
     type: "image/png",
-    alt: "GEARLY — Precision 3D Gaming PCs & Accessories",
+    alt: "GEARLY | Official Gaming Showroom — Gear Up. Game On.",
   },
 } as const;
